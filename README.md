@@ -4,7 +4,7 @@ Fechamento diário e relatório semanal da oficina. Substitui a planilha semanal
 
 ## O que faz
 
-- **Dia:** cada ticket/invoice tem labor, peças e misc.
+- **Dia:** cada ticket tem um campo "Invoice / Serviço" (nº do invoice, um serviço da lista ou os dois, ex.: `3230 SOC`), labor e peças.
   - Tax de 6,25% só sobre as peças.
   - Custo das peças automático, editável: custo fixo do serviço + peças ÷ 1,40.
   - Pagamento em cash, cartão, cheque, in house ou dividido.
@@ -23,7 +23,7 @@ Fechamento diário e relatório semanal da oficina. Substitui a planilha semanal
 | Item | Fórmula |
 |---|---|
 | Tax | Peças × 6,25% |
-| Total invoice | Labor + Peças + Misc + Tax |
+| Total invoice | Labor + Peças + Tax |
 | Custo das peças | custo do serviço (ex.: SOC $95 → $31) + Peças ÷ 1,40 |
 | Inspeções | qtd × $35, custo qtd × $12 (fora do total de invoices) |
 | Lucro da semana | Total invoices + Misc cash in − Custo peças − Tax − Payroll − Deduções |
