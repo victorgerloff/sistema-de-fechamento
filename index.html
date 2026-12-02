@@ -134,7 +134,7 @@ input.bad{background:var(--red-bg);border-color:var(--red);}
 .chip.ok{background:var(--ok-bg);color:var(--ok);}
 
 /* TICKETS */
-.thead,.trow{display:grid;grid-template-columns:28px minmax(220px,1.4fr) 92px 92px 72px 100px 96px 130px 150px 34px;gap:6px;align-items:center;}
+.thead,.trow{display:grid;grid-template-columns:28px minmax(200px,1.3fr) 96px 96px 72px 100px 100px 150px 108px 118px 34px;gap:6px;align-items:center;}
 .thead{font-size:12.5px;font-weight:600;color:var(--ink-3);padding:0 0 6px;border-bottom:1px solid var(--line);}
 .trow{padding:7px 0;border-bottom:1px solid var(--surface2);}
 .trow .n{font-size:13px;color:var(--ink-3);font-family:var(--num);text-align:center;}
@@ -142,13 +142,19 @@ input.bad{background:var(--red-bg);border-color:var(--red);}
 .trow .calc.total{font-weight:700;}
 .trow .lbl{display:none;}
 .tscroll{overflow-x:auto;}
-.tscroll-inner{min-width:1040px;}
-.split{grid-column:3 / -2;display:grid;grid-template-columns:repeat(4,1fr) 1.4fr;gap:6px;background:var(--sheet);padding:8px;border-radius:8px;border:1px dashed var(--line-2);}
+.tscroll-inner{min-width:1110px;}
+.split{grid-column:3 / -2;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--sheet);padding:8px;border-radius:8px;border:1px dashed var(--line-2);}
 .split label,.field label{font-size:12.5px;font-weight:600;color:var(--ink-3);display:block;margin-bottom:3px;}
 .cost-wrap{position:relative;}
 .cost-wrap input{padding-right:20px;}
+.cost-wrap input.auto{padding-right:9px;}
 .cost-wrap .reset{position:absolute;right:3px;top:50%;transform:translateY(-50%);border:none;background:none;color:var(--ink-3);font-size:13px;padding:2px 4px;}
-.unpaid-flag{font-size:12.5px;color:var(--red);font-weight:600;}
+.c-pay select+select{margin-top:4px;}
+.c-unpaid .chip{font-family:var(--num);font-size:14px;font-variant-numeric:tabular-nums;padding:3px 9px;}
+.chip.warn{background:var(--warn-bg);color:var(--warn);}
+/* "$" inside every money field */
+input.money{padding-left:22px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='16'%3E%3Ctext x='0' y='12.5' font-family='Arial,sans-serif' font-size='13' fill='%237B8086'%3E%24%3C/text%3E%3C/svg%3E") no-repeat 9px 50%;}
+input.money.bad{background-color:var(--red-bg);}
 .empty{padding:22px 0 8px;color:var(--ink-2);}
 @media(max-width:820px){
   .tscroll-inner{min-width:0;}
@@ -157,7 +163,7 @@ input.bad{background:var(--red-bg);border-color:var(--red);}
   .trow .lbl{display:block;font-size:12px;font-weight:600;color:var(--ink-3);margin-bottom:2px;}
   .trow>.n{grid-column:1 / 4;grid-row:1;text-align:left;font-size:14px;font-weight:700;color:var(--ink);}
   .trow>.del{grid-column:4;grid-row:1;justify-self:end;}
-  .trow>.c-inv{grid-column:1 / -1;} .trow>.c-pay,.trow>.c-acct{grid-column:span 2;}
+  .trow>.c-inv{grid-column:1 / -1;} .trow>.c-cost,.trow>.c-pay,.trow>.c-paid,.trow>.c-unpaid{grid-column:span 2;}
   .trow .calc{text-align:left;}
   .split{grid-column:1 / -1;grid-template-columns:repeat(2,1fr);}
 }
@@ -271,7 +277,7 @@ input[type=checkbox]{accent-color:var(--red);width:16px;height:16px;}
 const L = {
 pt:{appSub:'Fechamento diário',tabDay:'Dia',tabWeek:'Semana',tabHouse:'In House',tabSet:'Ajustes',
  synced:'Sincronizado',offline:'Sem conexão',local:'Só neste aparelho',saving:'Salvando…',
- today:'Hoje',tickets:'Tickets / Invoices do dia',addTicket:'+ Adicionar ticket',add3:'+3',
+ today:'Hoje',tickets:'Tickets / Invoices do dia',addTicket:'+ Adicionar ticket',add3:'+3',add3title:'Adicionar 3 tickets',paidCol:'Valor pago',unpaidCol:'Unpaid balance',paidOk:'Pago ✓',overpaid:'Pago a mais',
  inv:'Invoice #',svc:'Serviço',invSvc:'Invoice / Serviço',invSvcPh:'Nº do invoice ou serviço (ex.: 3230 ou SOC)',labor:'Labor',parts:'Peças',misc:'Misc s/ tax',tax:'Tax',total:'Total',cost:'Custo peças',pay:'Pagamento',paid:'Pago',acct:'Conta in house',
  cash:'Cash',credit:'Cartão',check:'Cheque',house:'In house',splitPay:'Dividido',unpaid:'Não pago',noTickets:'Nenhum ticket neste dia ainda. Adicione o primeiro invoice ou serviço.',
  custom:'Outro (digitar)…',none:'— (só invoice)',svcName:'Nome do serviço',
@@ -280,7 +286,7 @@ pt:{appSub:'Fechamento diário',tabDay:'Dia',tabWeek:'Semana',tabHouse:'In House
  mv_miscin:'Misc. cash in',mv_partout:'Part paid out',mv_expense:"Expense P.O.",mv_food:'Food & misc P.O.',mv_deposit:'Depósito no banco',
  collections:'Collections H.C. (recebido em cash de in house)',
  dayTotals:'Totais do dia',totalInvoice:'Total invoices',partCost:'Custo das peças',grossDay:'Lucro bruto do dia (invoices − tax − custo)',
- payments:'Pagamentos recebidos',unpaidBal:'Saldo não pago',inspAmt:'Valor inspeções',inspCost:'Custo inspeções',
+ payments:'Pagamentos recebidos',unpaidBal:'Unpaid balance',inspAmt:'Valor inspeções',inspCost:'Custo inspeções',
  cashToday:'Cash do dia (entradas − saídas)',cashUpTo:'Cash que deve ter (acumulado da semana)',dayNote:'Observações do dia',
  week:'Semana',weekOf:'Semana de',to:'a',prevW:'← Semana anterior',nextW:'Próxima semana →',
  profit:'Lucro da semana',payroll:'Payroll',invoices:'Invoices',oilChanges:'Trocas de óleo',inspections:'Inspeções',
@@ -294,7 +300,7 @@ pt:{appSub:'Fechamento diário',tabDay:'Dia',tabWeek:'Semana',tabHouse:'In House
  houseTitle:'Contas In House',thisWeek:'Total desta semana',pastDue:'Atrasado (semanas anteriores)',totalDue:'Total devido',amtPaid:'Pago nesta semana',outstanding:'Saldo em aberto',
  addHousePay:'+ Registrar pagamento',payType:'Forma',ledger:'Extrato',account:'Conta',charges:'Lançamentos',openBal:'Saldo inicial / lançamento manual',addCharge:'+ Lançamento manual',
  allTime:'Saldo total',noAcct:'(sem conta)',
- settings:'Configurações',taxRate:'Sales tax sobre peças (%)',markup:'Markup das peças (%) — custo = peças ÷ (1 + markup)',inspPrice:'Preço da inspeção ($)',inspCostS:'Custo da inspeção ($)',
+ settings:'Configurações',taxRate:'Sales tax sobre peças (%)',markup:'Markup das peças (%) — custo = peças ÷ (1 + markup)',inspPrice:'Preço da inspeção',inspCostS:'Custo da inspeção',
  svcCatalog:'Catálogo de serviços (preço e custo)',price:'Preço',isOil:'Troca de óleo',addSvc:'+ Serviço',accounts:'Contas in house',addAccount:'+ Conta',employees:'Funcionários (payroll)',addEmp:'+ Funcionário',
  backup:'Backup e importação',exportJson:'Baixar backup (.json)',importJson:'Restaurar backup',importXls:'Importar planilha antiga (.xls)',
  db:'Banco de dados (sincronização)',dbUrl:'URL do Firebase Realtime Database',saveDb:'Salvar',
@@ -310,7 +316,7 @@ pt:{appSub:'Fechamento diário',tabDay:'Dia',tabWeek:'Semana',tabHouse:'In House
  viewWeek:'Ver semana',ok:'OK',cancel:'Cancelar',close:'Fechar',ref:'Ref',note:'Obs.',grossShort:'Lucro bruto',thisWeekBtn:'Esta semana',accountsOwing:'contas com saldo',accountOwing:'conta com saldo',settingsSub:'Regras de cálculo, catálogo de serviços, contas in house e backup.',calcRules:'Regras de cálculo',costShort:'custo',oilChip:'óleo'},
 en:{appSub:'Daily Closing',tabDay:'Day',tabWeek:'Week',tabHouse:'House',tabSet:'Settings',
  synced:'Synced',offline:'Offline',local:'This device only',saving:'Saving…',
- today:'Today',tickets:"Today's tickets / invoices",addTicket:'+ Add ticket',add3:'+3',
+ today:'Today',tickets:"Today's tickets / invoices",addTicket:'+ Add ticket',add3:'+3',add3title:'Add 3 tickets',paidCol:'Amount paid',unpaidCol:'Unpaid balance',paidOk:'Paid ✓',overpaid:'Overpaid',
  inv:'Invoice #',svc:'Service',invSvc:'Invoice / Service',invSvcPh:'Invoice # or service (e.g. 3230 or SOC)',labor:'Labor',parts:'Parts',misc:'Misc no tax',tax:'Tax',total:'Total',cost:'Part cost',pay:'Payment',paid:'Paid',acct:'House account',
  cash:'Cash',credit:'Credit card',check:'Check',house:'House charge',splitPay:'Split',unpaid:'Unpaid',noTickets:'No tickets for this day yet. Add the first invoice or service.',
  custom:'Other (type)…',none:'— (invoice only)',svcName:'Service name',
@@ -333,7 +339,7 @@ en:{appSub:'Daily Closing',tabDay:'Day',tabWeek:'Week',tabHouse:'House',tabSet:'
  houseTitle:'House charge accounts',thisWeek:'Total this week',pastDue:'Past due',totalDue:'Total due',amtPaid:'Paid this week',outstanding:'Total outstanding',
  addHousePay:'+ Record payment',payType:'Type',ledger:'Statement',account:'Account',charges:'Charges',openBal:'Opening balance / manual charge',addCharge:'+ Manual charge',
  allTime:'All-time balance',noAcct:'(no account)',
- settings:'Settings',taxRate:'Sales tax on parts (%)',markup:'Parts markup (%) — cost = parts ÷ (1 + markup)',inspPrice:'Inspection price ($)',inspCostS:'Inspection cost ($)',
+ settings:'Settings',taxRate:'Sales tax on parts (%)',markup:'Parts markup (%) — cost = parts ÷ (1 + markup)',inspPrice:'Inspection price',inspCostS:'Inspection cost',
  svcCatalog:'Service catalog (price & cost)',price:'Price',isOil:'Oil change',addSvc:'+ Service',accounts:'House accounts',addAccount:'+ Account',employees:'Employees (payroll)',addEmp:'+ Employee',
  backup:'Backup & import',exportJson:'Download backup (.json)',importJson:'Restore backup',importXls:'Import old spreadsheet (.xls)',
  db:'Database (sync)',dbUrl:'Firebase Realtime Database URL',saveDb:'Save',
@@ -420,7 +426,7 @@ function getDay(k){
            moves: arr(d.moves), note: d.note || '' };
 }
 function normTicket(x){
-  const tk = Object.assign({id:uid(), inv:'', svc:'', ref:'', labor:'', parts:'', cost:'', costManual:false, pay:'credit', split:{}, acct:'', note:''}, x, {split: Object.assign({cash:'',credit:'',check:'',house:''}, (x&&x.split)||{})});
+  const tk = Object.assign({id:uid(), inv:'', svc:'', ref:'', labor:'', parts:'', cost:'', costManual:false, pay:'credit', paidAmt:'', split:{}, acct:'', note:''}, x, {split: Object.assign({cash:'',credit:'',check:'',house:''}, (x&&x.split)||{})});
   // "Misc no tax" was removed: an old value is added to labor (also untaxed), so totals don't change
   if (num(tk.misc)) tk.labor = String(r2(num(tk.labor) + num(tk.misc)));
   tk.misc = undefined;
@@ -446,7 +452,7 @@ function calcTicket(tk){
   const cost = tk.costManual ? num(tk.cost) : autoCost(tk);
   const p = {cash:0, credit:0, check:0, house:0};
   if (tk.pay === 'split') { for (const k in p) p[k] = num(tk.split[k]); }
-  else if (p[tk.pay] !== undefined) p[tk.pay] = total;
+  else if (p[tk.pay] !== undefined) p[tk.pay] = String(tk.paidAmt ?? '').trim() === '' ? total : num(tk.paidAmt);  // empty = paid in full
   const paid = p.cash + p.credit + p.check + p.house;
   const unpaid = total - paid;
   return { labor, parts, tax, total, cost, p, paid, unpaid: Math.abs(unpaid) < 0.01 ? 0 : unpaid };
@@ -666,9 +672,17 @@ function acctOptions(cur){
   return h;
 }
 function payOptions(cur){ return ['cash','credit','check','house','split'].map(p=>`<option value="${p}" ${cur===p?'selected':''}>${t(p==='split'?'splitPay':p)}</option>`).join(''); }
+function unpaidChip(c){
+  if (!c.total && !c.paid) return '<span class="muted">—</span>';
+  if (c.unpaid > 0.0099) return `<span class="chip red">${money(c.unpaid)}</span>`;
+  if (c.unpaid < -0.0099) return `<span class="chip warn" title="${t('overpaid')}">+${money(-c.unpaid)}</span>`;
+  return `<span class="chip ok">${t('paidOk')}</span>`;
+}
 function renderTicket(tk, i){
   const c = calcTicket(tk), bad = v => isBadNum(v) ? 'bad' : '';
-  const F = (f, ph='') => `<input class="num ${bad(tk[f])}" inputmode="decimal" value="${esc(tk[f])}" placeholder="${ph}" oninput="tkInput(${i},'${f}',this)">`;
+  const F = (f, ph='') => `<input class="num money ${bad(tk[f])}" inputmode="decimal" value="${esc(tk[f])}" placeholder="${ph}" oninput="tkInput(${i},'${f}',this)">`;
+  const isHouse = tk.pay==='house' || (tk.pay==='split' && num(tk.split.house));
+  const paidAuto = String(tk.paidAmt ?? '').trim() === '';
   return `<div class="trow" data-i="${i}">
     <div class="n">${i+1}</div>
     <div class="c-inv"><span class="lbl">${t('invSvc')}</span><input list="svc-list" value="${esc(ticketLabel(tk))}" placeholder="${t('invSvcPh')}" autocomplete="off" onchange="tkLabel(${i},this.value)"></div>
@@ -676,11 +690,14 @@ function renderTicket(tk, i){
     <div><span class="lbl">${t('parts')}</span>${F('parts','0.00')}</div>
     <div><span class="lbl">${t('tax')}</span><div class="calc" data-f="tax">${money(c.tax)}</div></div>
     <div class="c-total"><span class="lbl">${t('total')}</span><div class="calc total" data-f="total">${money(c.total)}</div></div>
-    <div><span class="lbl">${t('cost')}</span><div class="cost-wrap"><input class="num ${tk.costManual?'':'auto'} ${bad(tk.cost)}" inputmode="decimal" data-f="cost" value="${tk.costManual?esc(tk.cost):c.cost.toFixed(2)}" oninput="tkInput(${i},'cost',this)" title="${tk.costManual?'':'auto'}">${tk.costManual?`<button class="reset" title="auto" onclick="tkCostAuto(${i})">↺</button>`:''}</div></div>
-    <div class="c-pay"><span class="lbl">${t('pay')}</span><select onchange="tkPay(${i},this.value)">${payOptions(tk.pay)}</select></div>
-    <div class="c-acct">${(tk.pay==='house'||(tk.pay==='split'&&num(tk.split.house)))?`<span class="lbl">${t('acct')}</span><select onchange="tkSet(${i},'acct',this.value)">${acctOptions(tk.acct)}</select>`:`<span class="unpaid-flag" data-f="unpaid">${c.unpaid>0.0099?t('unpaid')+' '+money(c.unpaid):''}</span>`}</div>
+    <div class="c-cost"><span class="lbl">${t('cost')}</span><div class="cost-wrap"><input class="num money ${tk.costManual?'':'auto'} ${bad(tk.cost)}" inputmode="decimal" data-f="cost" value="${tk.costManual?esc(tk.cost):c.cost.toFixed(2)}" oninput="tkInput(${i},'cost',this)" title="${tk.costManual?'':'auto'}">${tk.costManual?`<button class="reset" title="auto" onclick="tkCostAuto(${i})">↺</button>`:''}</div></div>
+    <div class="c-pay"><span class="lbl">${t('pay')}</span><select onchange="tkPay(${i},this.value)">${payOptions(tk.pay)}</select>${isHouse?`<select onchange="tkSet(${i},'acct',this.value)" aria-label="${t('acct')}">${acctOptions(tk.acct)}</select>`:''}</div>
+    <div class="c-paid"><span class="lbl">${t('paidCol')}</span>${tk.pay==='split'
+      ? `<div class="calc" data-f="paidsum">${money(c.paid)}</div>`
+      : `<input class="num money ${paidAuto?'auto':''} ${bad(tk.paidAmt)}" inputmode="decimal" data-f="paid" value="${paidAuto?c.total.toFixed(2):esc(tk.paidAmt)}" oninput="tkInput(${i},'paidAmt',this)">`}</div>
+    <div class="c-unpaid"><span class="lbl">${t('unpaidCol')}</span><div data-f="unpaid">${unpaidChip(c)}</div></div>
     <div class="del"><button class="btn icon" onclick="tkDel(${i})" title="Delete">✕</button></div>
-    ${tk.pay==='split'?`<div class="split">${['cash','credit','check','house'].map(m=>`<div><label>${t(m)}</label><input class="num ${bad(tk.split[m])}" inputmode="decimal" value="${esc(tk.split[m])}" oninput="tkSplit(${i},'${m}',this)"></div>`).join('')}<div><label>${t('unpaid')}</label><div class="calc" data-f="unpaid2" style="text-align:left;padding-top:6px">${money(c.unpaid)}</div></div></div>`:''}
+    ${tk.pay==='split'?`<div class="split">${['cash','credit','check','house'].map(m=>`<div><label>${t(m)}</label><input class="num money ${bad(tk.split[m])}" inputmode="decimal" value="${esc(tk.split[m])}" oninput="tkSplit(${i},'${m}',this)"></div>`).join('')}</div>`:''}
   </div>`;
 }
 function renderDay(){
@@ -705,13 +722,12 @@ function renderDay(){
       {l:t('oilChanges'), v:c.oil}
     ]})}
   <div class="card">
-    <h3>${t('tickets')}<span class="spacer"></span><button class="btn primary sm" onclick="tkAdd(1)">${t('addTicket')}</button></h3>
+    <h3>${t('tickets')}<span class="spacer"></span><button class="btn primary sm" onclick="tkAdd(3)" title="${t('add3title')}">${t('add3')}</button><button class="btn primary sm" onclick="tkAdd(1)">${t('addTicket')}</button></h3>
     ${d.tickets.length ? `<div class="tscroll"><div class="tscroll-inner">
-      <div class="thead"><div>#</div><div>${t('invSvc')}</div><div class="right">${t('labor')}</div><div class="right">${t('parts')}</div><div class="right">${t('tax')}</div><div class="right">${t('total')}</div><div class="right">${t('cost')}</div><div>${t('pay')}</div><div></div><div></div></div>
+      <div class="thead"><div>#</div><div>${t('invSvc')}</div><div class="right">${t('labor')}</div><div class="right">${t('parts')}</div><div class="right">${t('tax')}</div><div class="right">${t('total')}</div><div class="right">${t('cost')}</div><div>${t('pay')}</div><div class="right">${t('paidCol')}</div><div>${t('unpaidCol')}</div><div></div></div>
       ${d.tickets.map(renderTicket).join('')}
     </div></div>` : `<div class="empty">${t('noTickets')}</div>`}
     ${svcDatalist()}
-    <div class="row" style="margin-top:10px"><button class="btn" onclick="tkAdd(1)">${t('addTicket')}</button><button class="btn" onclick="tkAdd(3)">${t('add3')}</button></div>
   </div>
   <div class="grid2">
     <div>
@@ -728,7 +744,7 @@ function renderDay(){
         ${d.moves.map((m,i)=>`<div class="list-row">
           <select onchange="mvSet(${i},'type',this.value)">${['miscin','partout','expense','food','deposit'].map(x=>`<option value="${x}" ${m.type===x?'selected':''}>${t('mv_'+x)}</option>`).join('')}</select>
           <input value="${esc(m.desc)}" placeholder="${t('desc')}" onchange="mvSet(${i},'desc',this.value)">
-          <input class="num ${isBadNum(m.amount)?'bad':''}" inputmode="decimal" value="${esc(m.amount)}" placeholder="0.00" onchange="mvSet(${i},'amount',this.value)">
+          <input class="num money ${isBadNum(m.amount)?'bad':''}" inputmode="decimal" value="${esc(m.amount)}" placeholder="0.00" onchange="mvSet(${i},'amount',this.value)">
           <button class="btn icon" onclick="mvDel(${i})">✕</button></div>`).join('') || `<div class="muted">—</div>`}
         ${c.collections ? `<div class="row" style="margin-top:8px"><span class="muted">${t('collections')}</span><span class="spacer"></span><b class="mono">${money(c.collections)}</b></div>` : ''}
       </div>
@@ -776,12 +792,14 @@ function tkInput(i,f,el){
   row.querySelector('[data-f=tax]').textContent = money(c.tax);
   row.querySelector('[data-f=total]').textContent = money(c.total);
   const ce = row.querySelector('[data-f=cost]'); if (f !== 'cost' && !tk.costManual) ce.value = c.cost.toFixed(2);
-  const u = row.querySelector('[data-f=unpaid]'); if (u) u.textContent = c.unpaid>0.0099 ? t('unpaid')+' '+money(c.unpaid) : '';
-  const u2 = row.querySelector('[data-f=unpaid2]'); if (u2) u2.textContent = money(c.unpaid);
+  if (f === 'paidAmt') el.classList.toggle('auto', String(tk.paidAmt).trim() === '');
+  const pe = row.querySelector('[data-f=paid]'); if (pe && f !== 'paidAmt' && String(tk.paidAmt ?? '').trim() === '') pe.value = c.total.toFixed(2);
+  const u = row.querySelector('[data-f=unpaid]'); if (u) u.innerHTML = unpaidChip(c);
   refreshDayTotals();
 }
 function tkSplit(i,m,el){ const d = getDay(CUR), tk = d.tickets[i]; tk.split[m] = el.value; el.classList.toggle('bad', isBadNum(el.value)); putDay(CUR,d);
-  const c = calcTicket(tk), u2 = el.closest('.trow').querySelector('[data-f=unpaid2]'); if (u2) u2.textContent = money(c.unpaid); refreshDayTotals(); }
+  const c = calcTicket(tk), row = el.closest('.trow'); const u = row.querySelector('[data-f=unpaid]'); if (u) u.innerHTML = unpaidChip(c);
+  const ps = row.querySelector('[data-f=paidsum]'); if (ps) ps.textContent = money(c.paid); refreshDayTotals(); }
 function tkSet(i,f,v){ const d = getDay(CUR); d.tickets[i][f] = v; putDay(CUR,d); renderSoon(); }
 function tkCostAuto(i){ const d = getDay(CUR); d.tickets[i].costManual = false; d.tickets[i].cost = ''; putDay(CUR,d); render(); }
 function tkPay(i,v){ const d = getDay(CUR), tk = d.tickets[i];
@@ -831,7 +849,7 @@ function renderWeek(){
       <div class="card"><h3>${t('payroll')}<span class="spacer"></span><button class="btn sm" onclick="prAdd()">${t('addPay')}</button></h3>
         ${wk.payroll.map((p,i)=>`<div class="list-row" style="grid-template-columns:1fr 110px 120px 30px">
           <input value="${esc(p.name)}" list="emp-list" placeholder="${t('employee')}" onchange="prSet(${i},'name',this.value)">
-          <input class="num ${isBadNum(p.amount)?'bad':''}" inputmode="decimal" value="${esc(p.amount)}" placeholder="0.00" onchange="prSet(${i},'amount',this.value)">
+          <input class="num money ${isBadNum(p.amount)?'bad':''}" inputmode="decimal" value="${esc(p.amount)}" placeholder="0.00" onchange="prSet(${i},'amount',this.value)">
           <label class="muted" style="display:flex;gap:4px;align-items:center;white-space:nowrap"><input type="checkbox" style="width:auto" ${p.cash?'checked':''} onchange="prSet(${i},'cash',this.checked)">${t('fromCash')}</label>
           <button class="btn icon" onclick="prDel(${i})">✕</button></div>`).join('')}
         <datalist id="emp-list">${s.employees.map(e=>`<option value="${esc(e)}">`).join('')}</datalist>
@@ -843,7 +861,7 @@ function renderWeek(){
         ${wk.deducts.map((p,i)=>`<div class="list-row">
           <input type="date" value="${esc(p.date)}" onchange="dedSet(${i},'date',this.value)">
           <input value="${esc(p.desc)}" placeholder="${t('desc')}" onchange="dedSet(${i},'desc',this.value)">
-          <input class="num" inputmode="decimal" value="${esc(p.amount)}" placeholder="0.00" onchange="dedSet(${i},'amount',this.value)">
+          <input class="num money" inputmode="decimal" value="${esc(p.amount)}" placeholder="0.00" onchange="dedSet(${i},'amount',this.value)">
           <button class="btn icon" onclick="dedDel(${i})">✕</button></div>`).join('')}
       </div>
     </div>
@@ -860,10 +878,10 @@ function renderWeek(){
         ${R(t('cash'),w.p.cash,'sub')}${R(t('credit'),w.p.credit,'sub')}${R(t('check'),w.p.check,'sub')}${R(t('house'),w.p.house,'sub')}${R(t('unpaidBal'),w.unpaid,Math.abs(w.unpaid)>0.0099?'hl':'')}
       </table></div>
       <div class="card"><h3>${t('cashRec')}</h3><table class="t">
-        <tr><td>${t('startCash')}</td><td class="v" style="width:120px"><input class="num ${w.startCashAuto?'auto':''}" inputmode="decimal" value="${w.startCashAuto?w.startCash.toFixed(2):esc(wk.startCash)}" onchange="wkSet('startCash',this.value)"></td></tr>
+        <tr><td>${t('startCash')}</td><td class="v" style="width:120px"><input class="num money ${w.startCashAuto?'auto':''}" inputmode="decimal" value="${w.startCashAuto?w.startCash.toFixed(2):esc(wk.startCash)}" onchange="wkSet('startCash',this.value)"></td></tr>
         ${R(t('cashIn'),w.p.cash)}${R(t('cashMisc'),w.mv.miscin+w.collections)}${R(t('cashOut'),-(w.mv.partout+w.mv.expense+w.mv.food))}${R(t('cashDep'),-w.mv.deposit)}${R(t('cashPay'),-w.payrollCash)}
         ${R(t('cashShould'),w.cashShould,'tot')}
-        <tr><td>${t('cashHave')}</td><td class="v"><input class="num" inputmode="decimal" value="${esc(wk.cashHave)}" placeholder="0.00" onchange="wkSet('cashHave',this.value)"></td></tr>
+        <tr><td>${t('cashHave')}</td><td class="v"><input class="num money" inputmode="decimal" value="${esc(wk.cashHave)}" placeholder="0.00" onchange="wkSet('cashHave',this.value)"></td></tr>
         ${w.diff===null?'':`<tr class="tot"><td>${t('diff')}</td><td class="v ${Math.abs(w.diff)>0.0099?(w.diff<0?'neg':'pos'):''}">${money(w.diff)}</td></tr>`}
       </table></div>
     </div>
@@ -935,7 +953,7 @@ function hpOpen(acct){
   modal(`<h2>${t('addHousePay')}</h2>
     <div class="field"><label>${t('account')}</label><select id="hp-acct">${acctOptions(acct)}</select></div><br>
     <div class="row" style="flex-wrap:nowrap"><div class="field" style="flex:1"><label>${t('date')}</label><input type="date" id="hp-date" value="${dflt}"></div>
-    <div class="field" style="flex:1"><label>${t('amount')}</label><input id="hp-amt" class="num" inputmode="decimal" placeholder="0.00"></div>
+    <div class="field" style="flex:1"><label>${t('amount')}</label><input id="hp-amt" class="num money" inputmode="decimal" placeholder="0.00"></div>
     <div class="field" style="flex:1"><label>${t('payType')}</label><select id="hp-type">${['check','cash','credit'].map(p=>`<option value="${p}">${t(p)}</option>`).join('')}</select></div></div><br>
     <div class="field"><label>${t('note')}</label><input id="hp-note" placeholder="Check #…"></div>
     <div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn" onclick="closeModal()">${t('cancel')}</button><button class="btn primary" onclick="hpSave()">${t('ok')}</button></div>`);
@@ -952,7 +970,7 @@ function hcOpen(){
   modal(`<h2>${t('openBal')}</h2>
     <div class="field"><label>${t('account')}</label><select id="hc-acct">${acctOptions('')}</select></div><br>
     <div class="row" style="flex-wrap:nowrap"><div class="field" style="flex:1"><label>${t('date')}</label><input type="date" id="hc-date" value="${addDays(CURW,-1)}"></div>
-    <div class="field" style="flex:1"><label>${t('amount')}</label><input id="hc-amt" class="num" inputmode="decimal" placeholder="0.00"></div></div><br>
+    <div class="field" style="flex:1"><label>${t('amount')}</label><input id="hc-amt" class="num money" inputmode="decimal" placeholder="0.00"></div></div><br>
     <div class="field"><label>${t('desc')} / ${t('inv')}</label><input id="hc-desc" placeholder="${t('pastDue')}"></div>
     <div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn" onclick="closeModal()">${t('cancel')}</button><button class="btn primary" onclick="hcSave()">${t('ok')}</button></div>`);
 }
@@ -983,7 +1001,7 @@ function renderSettings(){
   <div class="grid2">
     <div>
       <div class="card"><h3>${t('calcRules')}</h3>
-        ${[['taxRate','taxRate'],['markup','markup'],['inspPrice','inspPrice'],['inspCost','inspCostS']].map(([f,l])=>`<div class="row" style="margin-bottom:8px;flex-wrap:nowrap"><span style="flex:1">${t(l)}</span><input class="num" style="width:100px" inputmode="decimal" value="${esc(s[f])}" onchange="setNum('${f}',this.value)"></div>`).join('')}
+        ${[['taxRate','taxRate'],['markup','markup'],['inspPrice','inspPrice'],['inspCost','inspCostS']].map(([f,l])=>`<div class="row" style="margin-bottom:8px;flex-wrap:nowrap"><span style="flex:1">${t(l)}</span><input class="num ${f.startsWith('insp')?'money':''}" style="width:110px" inputmode="decimal" value="${esc(s[f])}" onchange="setNum('${f}',this.value)"></div>`).join('')}
         <p class="muted">${t('partCost')}: $100 ${t('parts').toLowerCase()} → ${money(100/(1+num(s.markup)/100))}</p>
       </div>
       <div class="card"><h3>${t('accounts')}<span class="spacer"></span><button class="btn sm" onclick="listAdd('accounts')">${t('addAccount')}</button></h3>
@@ -998,8 +1016,8 @@ function renderSettings(){
         <div class="list-row" style="grid-template-columns:1fr 80px 80px 60px 34px;font-size:12.5px;font-weight:600;color:var(--ink-3)"><span>${t('name')}</span><span class="right">${t('price')}</span><span class="right">${t('cost')}</span><span>${t('isOil')}</span><span></span></div>
         ${s.services.map((x,i)=>`<div class="list-row" style="grid-template-columns:1fr 80px 80px 60px 34px">
           <input value="${esc(x.name)}" onchange="svcSet(${i},'name',this.value.toUpperCase())">
-          <input class="num" inputmode="decimal" value="${esc(x.price)}" onchange="svcSet(${i},'price',num(this.value))">
-          <input class="num" inputmode="decimal" value="${esc(x.cost)}" onchange="svcSet(${i},'cost',num(this.value))">
+          <input class="num money" inputmode="decimal" value="${esc(x.price)}" onchange="svcSet(${i},'price',num(this.value))">
+          <input class="num money" inputmode="decimal" value="${esc(x.cost)}" onchange="svcSet(${i},'cost',num(this.value))">
           <input type="checkbox" style="width:auto" ${x.oil?'checked':''} onchange="svcSet(${i},'oil',this.checked)">
           <button class="btn icon" onclick="svcDel(${i})">✕</button></div>`).join('')}
       </div>
@@ -1067,10 +1085,10 @@ function houseTableHTML(hw){
     <tr class="tot"><td>${t('total')}</td><td class="v">${money(T.thisWeek||0)}</td><td class="v">${money(T.pastDue||0)}</td><td class="v">${money(T.totalDue||0)}</td><td class="v">${money(T.paid||0)}</td><td></td><td class="v">${money(T.outstanding||0)}</td></tr></table>`;
 }
 function ticketsTableHTML(list){
-  return `<table><tr><th>${t('day')}</th><th>${t('invSvc')}</th><th class="v">${t('labor')}</th><th class="v">${t('parts')}</th><th class="v">${t('tax')}</th><th class="v">${t('total')}</th><th class="v">${t('cost')}</th><th>${t('pay')}</th></tr>
-    ${list.map(({k,tk,c})=>`<tr><td>${esc(fmtShort(k))}</td><td>${esc(ticketLabel(tk))}</td><td class="v">${money(c.labor)}</td><td class="v">${money(c.parts)}</td><td class="v">${money(c.tax)}</td><td class="v">${money(c.total)}</td><td class="v">${money(c.cost)}</td><td>${payLabel(tk,c)}</td></tr>`).join('') || `<tr><td colspan="8">${t('noData')}</td></tr>`}</table>`;
+  return `<table><tr><th>${t('day')}</th><th>${t('invSvc')}</th><th class="v">${t('labor')}</th><th class="v">${t('parts')}</th><th class="v">${t('tax')}</th><th class="v">${t('total')}</th><th class="v">${t('cost')}</th><th>${t('pay')}</th><th class="v">${t('unpaidCol')}</th></tr>
+    ${list.map(({k,tk,c})=>`<tr><td>${esc(fmtShort(k))}</td><td>${esc(ticketLabel(tk))}</td><td class="v">${money(c.labor)}</td><td class="v">${money(c.parts)}</td><td class="v">${money(c.tax)}</td><td class="v">${money(c.total)}</td><td class="v">${money(c.cost)}</td><td>${payLabel(tk,c)}</td><td class="v">${Math.abs(c.unpaid)>0.0099?money(c.unpaid):'✓'}</td></tr>`).join('') || `<tr><td colspan="9">${t('noData')}</td></tr>`}</table>`;
 }
-function payLabel(tk,c){ const parts = Object.entries(c.p).filter(([,v])=>v).map(([m,v])=> tk.pay==='split' ? `${t(m)} ${money(v)}` : t(m)); let s = parts.join(' + ') || t('unpaid'); if (c.p.house && tk.acct) s += ' · ' + tk.acct; if (c.unpaid>0.0099 && parts.length) s += ` · ${t('unpaid')} ${money(c.unpaid)}`; return esc(s); }
+function payLabel(tk,c){ const parts = Object.entries(c.p).filter(([,v])=>v).map(([m,v])=> tk.pay==='split' ? `${t(m)} ${money(v)}` : t(m)); let s = parts.join(' + ') || t('unpaid'); if (c.p.house && tk.acct) s += ' · ' + tk.acct; return esc(s); }
 function printWeek(){ doPrint(weekReportHTML(CURW)); }
 function printHouse(){ doPrint(repHead(t('houseTitle'), `${fmtDate(CURW)} — ${fmtDate(addDays(CURW,6))}`) + `<h2>${t('houseTitle')}</h2>` + houseTableHTML(houseWeek(CURW))); }
 function printDay(){
@@ -1102,7 +1120,7 @@ function exportWeekXlsx(){
   add(LANG==='pt'?'Por dia':'By day', [[t('day'),'Tickets',t('invoices'),t('labor'),t('parts'),t('tax'),t('totalInvoice'),t('partCost'),t('cash'),t('credit'),t('check'),t('house'),t('unpaid'),t('inspections'),t('oilChanges')],
     ...w.days.map(({k,c})=>[k,c.tickets,c.invoices,r(c.labor),r(c.parts),r(c.tax),r(c.total),r(c.cost),r(c.p.cash),r(c.p.credit),r(c.p.check),r(c.p.house),r(c.unpaid),c.inspN,c.oil]),
     [t('total'),w.tickets,w.invoices,r(w.labor),r(w.parts),r(w.tax),r(w.total),r(w.cost),r(w.p.cash),r(w.p.credit),r(w.p.check),r(w.p.house),r(w.unpaid),w.inspN,w.oil]], [12,8,9,11,11,10,13,12,11,11,11,11,11,10,10]);
-  add('Tickets', [[t('date'),t('inv'),t('svc'),t('labor'),t('parts'),t('tax'),t('total'),t('cost'),t('cash'),t('credit'),t('check'),t('house'),t('acct'),t('unpaid')],
+  add('Tickets', [[t('date'),t('inv'),t('svc'),t('labor'),t('parts'),t('tax'),t('total'),t('cost'),t('cash'),t('credit'),t('check'),t('house'),t('acct'),t('unpaidCol')],
     ...weekDays(ws).flatMap(k => getDay(k).tickets.map(tk => { const c = calcTicket(tk); return [k, tk.inv, tk.svc, r(c.labor), r(c.parts), r(c.tax), r(c.total), r(c.cost), r(c.p.cash), r(c.p.credit), r(c.p.check), r(c.p.house), tk.acct||'', r(c.unpaid)]; }))], [11,10,14,10,10,9,11,11,10,10,10,10,20,10]);
   add(LANG==='pt'?'Serviços':'Services', [[t('svc'),t('qty'),t('revenue'),t('cost')], ...svcRows(w).map(([k,v])=>[k,v.n,r(v.rev),r(v.cost)]), [t('inspections').toUpperCase(), w.inspN, r(w.inspAmt), r(w.inspCost)], [], [t('oilChanges'), w.oil], [t('invoices'), w.invoices]], [22,8,12,12]);
   add('Payroll', [[t('employee'),t('amount'),t('fromCash')], ...wk.payroll.map(p=>[p.name, r(num(p.amount)), p.cash?'X':'']), [t('payroll'), r(w.payroll)], [], [t('deducts')], ...wk.deducts.map(p=>[p.desc, r(num(p.amount)), p.date])], [30,12,12]);
@@ -1162,7 +1180,7 @@ function doImport(wb){
         labor: (labor || misc) ? String(r2(labor + misc)) : '', parts: parts ? String(parts) : '', cost: String(r2(N(sh,c+'14'))), costManual: true });
       const used = Object.entries(pc).filter(([,v]) => v);
       const total = calcTicket(tk).total;
-      if (used.length === 1 && Math.abs(used[0][1] - total) < 0.02) tk.pay = used[0][0];
+      if (used.length === 1) { tk.pay = used[0][0]; if (Math.abs(used[0][1] - total) > 0.0001) tk.paidAmt = String(used[0][1]); }  // keep the exact amount typed in the sheet
       else { tk.pay = 'split'; for (const m in pc) tk.split[m] = pc[m] ? String(pc[m]) : ''; }
       d.tickets.push(tk);
     });
