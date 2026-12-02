@@ -4,7 +4,7 @@ Fechamento diário e relatório semanal da oficina. Substitui a planilha semanal
 
 ## O que faz
 
-- **Dia:** cada ticket tem um campo "Invoice / Serviço" (nº do invoice, um serviço da lista ou os dois, ex.: `3230 SOC`), labor e peças.
+- **Dia:** cada ticket tem um campo "Invoice / Serviço" (nº do invoice, um serviço da lista ou os dois, ex.: `3230 SOC`), labor, peças, valor pago e "Unpaid balance", que mostra se o ticket foi 100% pago.
   - Tax de 6,25% só sobre as peças.
   - Custo das peças automático, editável: custo fixo do serviço + peças ÷ 1,40.
   - Pagamento em cash, cartão, cheque, in house ou dividido.
