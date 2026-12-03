@@ -134,7 +134,7 @@ input.bad{background:var(--red-bg);border-color:var(--red);}
 .chip.ok{background:var(--ok-bg);color:var(--ok);}
 
 /* TICKETS */
-.thead,.trow{display:grid;grid-template-columns:28px minmax(200px,1.3fr) 96px 96px 72px 100px 100px 150px 108px 118px 34px;gap:6px;align-items:center;}
+.thead,.trow{display:grid;grid-template-columns:28px minmax(200px,1.3fr) 58px 96px 96px 72px 100px 100px 150px 108px 118px 34px;gap:6px;align-items:center;}
 .thead{font-size:12.5px;font-weight:600;color:var(--ink-3);padding:0 0 6px;border-bottom:1px solid var(--line);}
 .trow{padding:7px 0;border-bottom:1px solid var(--surface2);}
 .trow .n{font-size:13px;color:var(--ink-3);font-family:var(--num);text-align:center;}
@@ -142,7 +142,12 @@ input.bad{background:var(--red-bg);border-color:var(--red);}
 .trow .calc.total{font-weight:700;}
 .trow .lbl{display:none;}
 .tscroll{overflow-x:auto;}
-.tscroll-inner{min-width:1110px;}
+.tscroll-inner{min-width:1175px;}
+.trow .qx{display:block;font-size:11.5px;color:var(--ink-3);text-align:right;padding-right:4px;font-family:var(--num);white-space:nowrap;}
+.trow .c-qty input{text-align:center;}
+.wk-badge{display:inline-block;background:var(--red);color:#fff;-webkit-text-fill-color:#fff;font-size:.5em;letter-spacing:.08em;padding:4px 10px;border-radius:6px;vertical-align:middle;margin-right:12px;position:relative;top:-.12em;}
+button.pill{cursor:pointer;font-family:inherit;}
+.cloud-st{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
 .split{grid-column:3 / -2;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--sheet);padding:8px;border-radius:8px;border:1px dashed var(--line-2);}
 .split label,.field label{font-size:12.5px;font-weight:600;color:var(--ink-3);display:block;margin-bottom:3px;}
 .cost-wrap{position:relative;}
@@ -163,7 +168,7 @@ input.money.bad{background-color:var(--red-bg);}
   .trow .lbl{display:block;font-size:12px;font-weight:600;color:var(--ink-3);margin-bottom:2px;}
   .trow>.n{grid-column:1 / 4;grid-row:1;text-align:left;font-size:14px;font-weight:700;color:var(--ink);}
   .trow>.del{grid-column:4;grid-row:1;justify-self:end;}
-  .trow>.c-inv{grid-column:1 / -1;} .trow>.c-cost,.trow>.c-pay,.trow>.c-paid,.trow>.c-unpaid{grid-column:span 2;}
+  .trow>.c-inv{grid-column:span 3;} .trow .qx{text-align:left;} .trow>.c-cost,.trow>.c-pay,.trow>.c-paid,.trow>.c-unpaid{grid-column:span 2;}
   .trow .calc{text-align:left;}
   .split{grid-column:1 / -1;grid-template-columns:repeat(2,1fr);}
 }
@@ -241,7 +246,7 @@ input[type=checkbox]{accent-color:var(--red);width:16px;height:16px;}
     <nav class="tabs" id="tabs"></nav>
     <div class="top-actions">
       <button class="pill" onclick="toggleLang()" id="lang-btn">EN</button>
-      <span class="pill" title=""><span class="dot" id="sync-dot"></span><span id="sync-txt"></span></span>
+      <button class="pill" id="sync-pill" onclick="cloudPill()"><span class="dot" id="sync-dot"></span><span id="sync-txt"></span></button>
     </div>
   </div>
 </header>
@@ -262,21 +267,25 @@ input[type=checkbox]{accent-color:var(--red);width:16px;height:16px;}
    Replaces the old password-locked "Garage" weekly spreadsheet.
    Same math as the sheet:
      Tax           = Parts × 6.25%  (parts only)
-     Total invoice = Labor + Parts + Misc(no tax) + Tax
-     Part cost     = service cost (oil changes etc.) + Parts ÷ (1 + markup)
+     Labor / Parts are per unit; Qty multiplies both (3 oil changes, 2 bulbs)
+     Total invoice = Qty × (Labor + Parts) + Tax
+     Part cost     = Qty × (service cost + Parts ÷ (1 + markup))
                      — auto, but can be overwritten per ticket
      Inspections   = count × $35, cost count × $12 (kept out of Total invoice,
                      like the sheet, but included in payments)
      Profit (week) = Total invoice + Misc cash in − Part cost − Sales tax
                      − Payroll − Other deductions (labour checks)
-   Data syncs through a Firebase Realtime Database (path /closing), set in
-   Settings, or stays on this device if no database is configured.
+   Data syncs through a Firebase Realtime Database (path /closing) after the
+   admin signs in (Firebase Auth email/password, REST — no SDK), or stays on
+   this device if no database is configured.
    ===================================================================== */
 
 /* ---------- i18n ---------- */
 const L = {
 pt:{appSub:'Fechamento diário',tabDay:'Dia',tabWeek:'Semana',tabHouse:'In House',tabSet:'Ajustes',
- synced:'Sincronizado',offline:'Sem conexão',local:'Só neste aparelho',saving:'Salvando…',
+ synced:'Sincronizado',offline:'Sem conexão',local:'Só neste aparelho',saving:'Salvando…',login:'Entrar na nuvem',denied:'Sem permissão',
+ loginTitle:'Entrar — acesso do administrador',loginHint:'Entre com o email e a senha do administrador para ver e lançar os dados de qualquer aparelho.',password:'Senha',loginBtn:'Entrar',useOffline:'Agora não',loginBad:'Email ou senha incorretos.',logout:'Sair',logoutConfirm:'Sair da nuvem neste aparelho? Os dados continuam salvos na nuvem.',loggedAs:'Conectado como',notLogged:'Não conectado',
+ cloudTitle:'Nuvem (acesso de outro aparelho)',cloudHint:'Cole a Web API Key e a URL do Realtime Database do seu projeto Firebase. Depois abra o link abaixo no outro aparelho e entre com o mesmo email e senha.',apiKey:'Web API Key',shareLink:'Link para abrir em outro aparelho',copy:'Copiar',copied:'Link copiado',cloudLinkConfirm:'Usar a nuvem deste link neste aparelho?',cloudLegacy:'Sem API Key: o banco fica aberto, sem login. Use a API Key para proteger com senha.',
  today:'Hoje',tickets:'Tickets / Invoices do dia',addTicket:'+ Adicionar ticket',add3:'+3',add3title:'Adicionar 3 tickets',paidCol:'Valor pago',unpaidCol:'Unpaid balance',paidOk:'Pago ✓',overpaid:'Pago a mais',
  inv:'Invoice #',svc:'Serviço',invSvc:'Invoice / Serviço',invSvcPh:'Nº do invoice ou serviço (ex.: 3230 ou SOC)',labor:'Labor',parts:'Peças',misc:'Misc s/ tax',tax:'Tax',total:'Total',cost:'Custo peças',pay:'Pagamento',paid:'Pago',acct:'Conta in house',
  cash:'Cash',credit:'Cartão',check:'Cheque',house:'In house',splitPay:'Dividido',unpaid:'Não pago',noTickets:'Nenhum ticket neste dia ainda. Adicione o primeiro invoice ou serviço.',
@@ -289,7 +298,7 @@ pt:{appSub:'Fechamento diário',tabDay:'Dia',tabWeek:'Semana',tabHouse:'In House
  payments:'Pagamentos recebidos',unpaidBal:'Unpaid balance',inspAmt:'Valor inspeções',inspCost:'Custo inspeções',
  cashToday:'Cash do dia (entradas − saídas)',cashUpTo:'Cash que deve ter (acumulado da semana)',dayNote:'Observações do dia',
  week:'Semana',weekOf:'Semana de',to:'a',prevW:'← Semana anterior',nextW:'Próxima semana →',
- profit:'Lucro da semana',payroll:'Payroll',invoices:'Invoices',oilChanges:'Trocas de óleo',inspections:'Inspeções',
+ profit:'Lucro da semana',payroll:'Payroll',invoices:'Invoices',inspections:'Inspeções',
  svcCount:'Quantas vezes cada serviço',qty:'Qtd',revenue:'Receita',inspProfit:'Lucro inspeções',
  addPay:'+ Funcionário',employee:'Funcionário',fromCash:'Pago do caixa',deducts:'Outras deduções do lucro (cheques de labour, etc.)',addDed:'+ Dedução',date:'Data',
  profitCalc:'Cálculo do lucro',plusMisc:'+ Misc. cash in',minusCost:'− Custo das peças',minusTax:'− Sales tax',minusPay:'− Payroll',minusDed:'− Outras deduções',
@@ -301,7 +310,7 @@ pt:{appSub:'Fechamento diário',tabDay:'Dia',tabWeek:'Semana',tabHouse:'In House
  addHousePay:'+ Registrar pagamento',payType:'Forma',ledger:'Extrato',account:'Conta',charges:'Lançamentos',openBal:'Saldo inicial / lançamento manual',addCharge:'+ Lançamento manual',
  allTime:'Saldo total',noAcct:'(sem conta)',
  settings:'Configurações',taxRate:'Sales tax sobre peças (%)',markup:'Markup das peças (%) — custo = peças ÷ (1 + markup)',inspPrice:'Preço da inspeção',inspCostS:'Custo da inspeção',
- svcCatalog:'Catálogo de serviços (preço e custo)',price:'Preço',isOil:'Troca de óleo',addSvc:'+ Serviço',accounts:'Contas in house',addAccount:'+ Conta',employees:'Funcionários (payroll)',addEmp:'+ Funcionário',
+ svcCatalog:'Catálogo de serviços (preço e custo)',price:'Preço',addSvc:'+ Serviço',accounts:'Contas in house',addAccount:'+ Conta',employees:'Funcionários (payroll)',addEmp:'+ Funcionário',
  backup:'Backup e importação',exportJson:'Baixar backup (.json)',importJson:'Restaurar backup',importXls:'Importar planilha antiga (.xls)',
  db:'Banco de dados (sincronização)',dbUrl:'URL do Firebase Realtime Database',saveDb:'Salvar',
  imported:'Importado',confirmOverwrite:'Já existem lançamentos nestes dias. Substituir pelos da planilha?',
@@ -313,9 +322,11 @@ pt:{appSub:'Fechamento diário',tabDay:'Dia',tabWeek:'Semana',tabHouse:'In House
  houseInv:'Invoices in house',noData:'Sem dados.',generated:'Gerado em',
  houseWeekHint:'Os valores desta semana vêm dos tickets pagos “In house”. Registre aqui os pagamentos recebidos.',
  cashNote:'O cash recebido em pagamentos de in house entra automaticamente como “Collections H.C.” no caixa do dia.',
- viewWeek:'Ver semana',ok:'OK',cancel:'Cancelar',close:'Fechar',ref:'Ref',note:'Obs.',grossShort:'Lucro bruto',thisWeekBtn:'Esta semana',accountsOwing:'contas com saldo',accountOwing:'conta com saldo',settingsSub:'Regras de cálculo, catálogo de serviços, contas in house e backup.',calcRules:'Regras de cálculo',costShort:'custo',oilChip:'óleo'},
+ viewWeek:'Ver semana',ok:'OK',cancel:'Cancelar',close:'Fechar',ref:'Ref',note:'Obs.',grossShort:'Lucro bruto',thisWeekBtn:'Esta semana',accountsOwing:'contas com saldo',accountOwing:'conta com saldo',settingsSub:'Regras de cálculo, catálogo de serviços, contas in house e backup.',calcRules:'Regras de cálculo',costShort:'custo'},
 en:{appSub:'Daily Closing',tabDay:'Day',tabWeek:'Week',tabHouse:'House',tabSet:'Settings',
- synced:'Synced',offline:'Offline',local:'This device only',saving:'Saving…',
+ synced:'Synced',offline:'Offline',local:'This device only',saving:'Saving…',login:'Sign in to cloud',denied:'No permission',
+ loginTitle:'Sign in — admin access',loginHint:'Sign in with the admin email and password to see and enter data from any device.',password:'Password',loginBtn:'Sign in',useOffline:'Not now',loginBad:'Wrong email or password.',logout:'Sign out',logoutConfirm:'Sign out of the cloud on this device? Data stays saved in the cloud.',loggedAs:'Signed in as',notLogged:'Not signed in',
+ cloudTitle:'Cloud (access from another device)',cloudHint:'Paste the Web API Key and the Realtime Database URL of your Firebase project. Then open the link below on the other device and sign in with the same email and password.',apiKey:'Web API Key',shareLink:'Link to open on another device',copy:'Copy',copied:'Link copied',cloudLinkConfirm:'Use the cloud from this link on this device?',cloudLegacy:'No API Key: the database is open, with no sign-in. Add the API Key to protect it with a password.',
  today:'Today',tickets:"Today's tickets / invoices",addTicket:'+ Add ticket',add3:'+3',add3title:'Add 3 tickets',paidCol:'Amount paid',unpaidCol:'Unpaid balance',paidOk:'Paid ✓',overpaid:'Overpaid',
  inv:'Invoice #',svc:'Service',invSvc:'Invoice / Service',invSvcPh:'Invoice # or service (e.g. 3230 or SOC)',labor:'Labor',parts:'Parts',misc:'Misc no tax',tax:'Tax',total:'Total',cost:'Part cost',pay:'Payment',paid:'Paid',acct:'House account',
  cash:'Cash',credit:'Credit card',check:'Check',house:'House charge',splitPay:'Split',unpaid:'Unpaid',noTickets:'No tickets for this day yet. Add the first invoice or service.',
@@ -328,7 +339,7 @@ en:{appSub:'Daily Closing',tabDay:'Day',tabWeek:'Week',tabHouse:'House',tabSet:'
  payments:'Payments received',unpaidBal:'Unpaid balance',inspAmt:'Inspections amount',inspCost:'Inspections cost',
  cashToday:'Cash today (in − out)',cashUpTo:'Cash should have (week to date)',dayNote:'Day notes',
  week:'Week',weekOf:'Week of',to:'to',prevW:'← Previous week',nextW:'Next week →',
- profit:'Weekly profit',payroll:'Payroll',invoices:'Invoices',oilChanges:'Oil changes',inspections:'Inspections',
+ profit:'Weekly profit',payroll:'Payroll',invoices:'Invoices',inspections:'Inspections',
  svcCount:'Service count',qty:'Qty',revenue:'Revenue',inspProfit:'Inspection profit',
  addPay:'+ Employee',employee:'Employee',fromCash:'Paid from cash',deducts:'Other profit deductions (labour checks, etc.)',addDed:'+ Deduction',date:'Date',
  profitCalc:'Profit calculation',plusMisc:'+ Misc. cash in',minusCost:'− Part cost',minusTax:'− Sales tax',minusPay:'− Payroll',minusDed:'− Other deductions',
@@ -340,7 +351,7 @@ en:{appSub:'Daily Closing',tabDay:'Day',tabWeek:'Week',tabHouse:'House',tabSet:'
  addHousePay:'+ Record payment',payType:'Type',ledger:'Statement',account:'Account',charges:'Charges',openBal:'Opening balance / manual charge',addCharge:'+ Manual charge',
  allTime:'All-time balance',noAcct:'(no account)',
  settings:'Settings',taxRate:'Sales tax on parts (%)',markup:'Parts markup (%) — cost = parts ÷ (1 + markup)',inspPrice:'Inspection price',inspCostS:'Inspection cost',
- svcCatalog:'Service catalog (price & cost)',price:'Price',isOil:'Oil change',addSvc:'+ Service',accounts:'House accounts',addAccount:'+ Account',employees:'Employees (payroll)',addEmp:'+ Employee',
+ svcCatalog:'Service catalog (price & cost)',price:'Price',addSvc:'+ Service',accounts:'House accounts',addAccount:'+ Account',employees:'Employees (payroll)',addEmp:'+ Employee',
  backup:'Backup & import',exportJson:'Download backup (.json)',importJson:'Restore backup',importXls:'Import old spreadsheet (.xls)',
  db:'Database (sync)',dbUrl:'Firebase Realtime Database URL',saveDb:'Save',
  imported:'Imported',confirmOverwrite:'These days already have entries. Replace them with the spreadsheet?',
@@ -352,7 +363,7 @@ en:{appSub:'Daily Closing',tabDay:'Day',tabWeek:'Week',tabHouse:'House',tabSet:'
  houseInv:'House-charge invoices',noData:'No data.',generated:'Generated',
  houseWeekHint:'This week’s amounts come from tickets paid “House charge”. Record payments received here.',
  cashNote:'Cash received from house accounts is added automatically as “Collections H.C.” in that day’s cash.',
- viewWeek:'View week',ok:'OK',cancel:'Cancel',close:'Close',ref:'Ref',note:'Note',grossShort:'Gross profit',thisWeekBtn:'This week',accountsOwing:'accounts with a balance',accountOwing:'account with a balance',settingsSub:'Calculation rules, service catalog, house accounts and backup.',calcRules:'Calculation rules',costShort:'cost',oilChip:'oil'}
+ viewWeek:'View week',ok:'OK',cancel:'Cancel',close:'Close',ref:'Ref',note:'Note',grossShort:'Gross profit',thisWeekBtn:'This week',accountsOwing:'accounts with a balance',accountOwing:'account with a balance',settingsSub:'Calculation rules, service catalog, house accounts and backup.',calcRules:'Calculation rules',costShort:'cost'}
 };
 let LANG = lsGet('closing_lang') || 'pt';
 const t = k => (L[LANG] && L[LANG][k]) || L.en[k] || k;
@@ -395,23 +406,49 @@ const todayKey = () => dkey(new Date());
 const DEFAULT_SETTINGS = {
   taxRate: 6.25, markup: 40, inspPrice: 35, inspCost: 12,
   services: [
-    {id:'s1',name:'SOC',price:95,cost:31,oil:true},
-    {id:'s2',name:'SOC',price:105,cost:36,oil:true},
-    {id:'s3',name:'SOC',price:115,cost:40,oil:true},
-    {id:'s4',name:'ROC',price:55,cost:16.2,oil:true},
-    {id:'s5',name:'W FLUID',price:10,cost:3.1,oil:false},
-    {id:'s6',name:'TIRE PLUG',price:25,cost:1.5,oil:false},
-    {id:'s7',name:'T ROTATION',price:60,cost:0,oil:false},
-    {id:'s8',name:'T MOUNT',price:0,cost:0,oil:false},
-    {id:'s9',name:'T DISPOSAL',price:0,cost:0,oil:false},
-    {id:'s10',name:'LABOR',price:0,cost:0,oil:false}
+    {id:'s1',name:'SOC',price:95,cost:31},
+    {id:'s2',name:'SOC',price:105,cost:36},
+    {id:'s3',name:'SOC',price:115,cost:40},
+    {id:'s4',name:'ROC',price:55,cost:16.2},
+    {id:'s5',name:'W FLUID',price:10,cost:3.1},
+    {id:'s6',name:'TIRE PLUG',price:25,cost:1.5},
+    {id:'s7',name:'T ROTATION',price:60,cost:0},
+    {id:'s8',name:'T MOUNT',price:0,cost:0},
+    {id:'s9',name:'T DISPOSAL',price:0,cost:0},
+    {id:'s10',name:'LABOR',price:0,cost:0}
   ],
   accounts: ['MD AUTO SALES','EASY WAY AUTOBODY','NEW BEGGINNIG','PHC BUILDERS','CHARLES RIVER','EMPIRE AUTO GROUP','PLANET AUTOMOTIVE','ANIS','CP AUTO SALES','NEYLOR','COSTA AUTO GROUP','PATRIOTS BUIDERS'],
   employees: ['ITALO','DAVY','VICTOR','GABRIEL']
 };
 let DB = { settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), days:{}, weeks:{}, house:{charges:{}, payments:{}} };
-let FB = (lsGet('fechamento_fb_url') || '').replace(/\/$/,'');
-let syncState = FB ? 'synced' : 'local';
+/* Cloud: Firebase Realtime Database + Firebase Auth (email/password) through the REST APIs.
+   CLOUD_DEFAULT can hold the project's public config so every device only needs email + password. */
+const CLOUD_DEFAULT = { apiKey:'', dbUrl:'' };
+const okDbUrl = u => /^https:\/\/[a-z0-9.-]+\.(firebaseio\.com|firebasedatabase\.app)$/i.test(u);
+function cloudFromHash(){
+  const m = location.hash.match(/cloud=([^&]+)/); if (!m) return;
+  try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
+  try {
+    const c = JSON.parse(atob(decodeURIComponent(m[1])));
+    const cfg = { apiKey: String(c.k || c.apiKey || '').trim(), dbUrl: String(c.u || c.dbUrl || '').trim().replace(/\/$/,'') };
+    if (!okDbUrl(cfg.dbUrl) || !/^[\w-]{20,}$/.test(cfg.apiKey)) return;
+    const cur = JSON.parse(lsGet('fechamento_cloud') || 'null');
+    if (cur && cur.dbUrl === cfg.dbUrl && cur.apiKey === cfg.apiKey) return;
+    if (!confirm((L[LANG]||L.pt).cloudLinkConfirm + '\n' + cfg.dbUrl)) return;
+    lsSet('fechamento_cloud', JSON.stringify(cfg)); lsSet('fechamento_auth', '');
+  } catch(e){}
+}
+cloudFromHash();
+function cloudCfg(){
+  try { const c = JSON.parse(lsGet('fechamento_cloud') || 'null'); if (c && c.dbUrl) return { apiKey: c.apiKey || '', dbUrl: String(c.dbUrl).replace(/\/$/,'') }; } catch(e){}
+  if (CLOUD_DEFAULT.dbUrl) return Object.assign({}, CLOUD_DEFAULT);
+  return { apiKey:'', dbUrl: (lsGet('fechamento_fb_url') || '').replace(/\/$/,'') };   // older versions: URL only, no sign-in
+}
+let CLOUD = cloudCfg();
+let FB = CLOUD.dbUrl;
+let AUTH = (() => { try { return JSON.parse(lsGet('fechamento_auth') || 'null'); } catch(e){ return null; } })();
+const needLogin = () => !!(FB && CLOUD.apiKey && !(AUTH && AUTH.refreshToken));
+let syncState = !FB ? 'local' : needLogin() ? 'login' : 'synced';
 let TAB = lsGet('closing_tab') || 'day';
 let CUR = todayKey();
 let CURW = weekStart(CUR);
@@ -426,7 +463,7 @@ function getDay(k){
            moves: arr(d.moves), note: d.note || '' };
 }
 function normTicket(x){
-  const tk = Object.assign({id:uid(), inv:'', svc:'', ref:'', labor:'', parts:'', cost:'', costManual:false, pay:'credit', paidAmt:'', split:{}, acct:'', note:''}, x, {split: Object.assign({cash:'',credit:'',check:'',house:''}, (x&&x.split)||{})});
+  const tk = Object.assign({id:uid(), inv:'', svc:'', qty:'1', ref:'', labor:'', parts:'', cost:'', costManual:false, pay:'credit', paidAmt:'', split:{}, acct:'', note:''}, x, {split: Object.assign({cash:'',credit:'',check:'',house:''}, (x&&x.split)||{})});
   // "Misc no tax" was removed: an old value is added to labor (also untaxed), so totals don't change
   if (num(tk.misc)) tk.labor = String(r2(num(tk.labor) + num(tk.misc)));
   tk.misc = undefined;
@@ -443,10 +480,11 @@ function svcCost(name, labor){
   if (vs.length === 1) return num(vs[0].cost);
   return num(vs.slice().sort((a,b)=>Math.abs(num(a.price)-num(labor))-Math.abs(num(b.price)-num(labor)))[0].cost);
 }
-function isOil(name){ const n = norm(name); if (!n) return false; const v = S().services.find(s => norm(s.name) === n); return v ? !!v.oil : /OIL|SOC|ROC/.test(n); }
-function autoCost(tk){ const m = num(S().markup); return r2(svcCost(tk.svc, num(tk.labor)) + num(tk.parts) / (1 + m/100)); }
+/* Qty: Labor and Parts are per unit (3 oil changes, 2 light bulbs) — empty / 0 counts as 1 */
+function qtyOf(tk){ const q = num(tk.qty); return String(tk.qty ?? '').trim() === '' || q <= 0 ? 1 : q; }
+function autoCost(tk){ const m = num(S().markup); return r2(qtyOf(tk) * (svcCost(tk.svc, num(tk.labor)) + num(tk.parts) / (1 + m/100))); }
 function calcTicket(tk){
-  const labor = num(tk.labor), parts = num(tk.parts);
+  const q = qtyOf(tk), labor = q * num(tk.labor), parts = q * num(tk.parts);
   const tax = parts * num(S().taxRate) / 100;   // not rounded per ticket — same as the sheet
   const total = labor + parts + tax;
   const cost = tk.costManual ? num(tk.cost) : autoCost(tk);
@@ -455,20 +493,19 @@ function calcTicket(tk){
   else if (p[tk.pay] !== undefined) p[tk.pay] = String(tk.paidAmt ?? '').trim() === '' ? total : num(tk.paidAmt);  // empty = paid in full
   const paid = p.cash + p.credit + p.check + p.house;
   const unpaid = total - paid;
-  return { labor, parts, tax, total, cost, p, paid, unpaid: Math.abs(unpaid) < 0.01 ? 0 : unpaid };
+  return { q, labor, parts, tax, total, cost, p, paid, unpaid: Math.abs(unpaid) < 0.01 ? 0 : unpaid };
 }
 function calcDay(k){
   const d = getDay(k), s = S();
   const o = { labor:0, parts:0, tax:0, total:0, cost:0, unpaid:0, p:{cash:0,credit:0,check:0,house:0},
-              invoices:0, oil:0, svc:{}, inspN:0, inspAmt:0, inspCost:0, mv:{miscin:0,partout:0,expense:0,food:0,deposit:0}, collections:0, tickets:d.tickets.length, house:[] };
+              invoices:0, svc:{}, inspN:0, inspAmt:0, inspCost:0, mv:{miscin:0,partout:0,expense:0,food:0,deposit:0}, collections:0, tickets:d.tickets.length, house:[] };
   d.tickets.forEach(tk => {
     const c = calcTicket(tk);
     o.labor += c.labor; o.parts += c.parts; o.tax += c.tax; o.total += c.total; o.cost += c.cost; o.unpaid += c.unpaid;
     for (const m in o.p) o.p[m] += c.p[m];
     if (String(tk.inv).trim()) o.invoices++;
-    if (isOil(tk.svc)) o.oil++;
     const key = String(tk.svc).trim().toUpperCase() || (String(tk.inv).trim() ? 'INVOICE' : '');
-    if (key) { o.svc[key] = o.svc[key] || {n:0, rev:0, cost:0}; o.svc[key].n++; o.svc[key].rev += c.total; o.svc[key].cost += c.cost; }
+    if (key) { o.svc[key] = o.svc[key] || {n:0, rev:0, cost:0}; o.svc[key].n += c.q; o.svc[key].rev += c.total; o.svc[key].cost += c.cost; }
     if (c.p.house > 0) o.house.push({date:k, acct: tk.acct || '', inv: tk.inv || tk.svc || '', amount: c.p.house, src:'ticket'});
   });
   const ip = num(s.inspPrice), ic = num(s.inspCost);
@@ -487,10 +524,10 @@ function calcDay(k){
 function calcWeek(ws){
   const days = weekDays(ws).map(k => ({k, c: calcDay(k)}));
   const w = getWeek(ws);
-  const o = { labor:0, parts:0, tax:0, total:0, cost:0, unpaid:0, p:{cash:0,credit:0,check:0,house:0}, invoices:0, oil:0, svc:{}, inspN:0, inspAmt:0, inspCost:0,
+  const o = { labor:0, parts:0, tax:0, total:0, cost:0, unpaid:0, p:{cash:0,credit:0,check:0,house:0}, invoices:0, svc:{}, inspN:0, inspAmt:0, inspCost:0,
               mv:{miscin:0,partout:0,expense:0,food:0,deposit:0}, collections:0, tickets:0, days };
   days.forEach(({c}) => {
-    ['labor','parts','tax','total','cost','unpaid','invoices','oil','inspN','inspAmt','inspCost','collections','tickets'].forEach(f => o[f] += c[f]);
+    ['labor','parts','tax','total','cost','unpaid','invoices','inspN','inspAmt','inspCost','collections','tickets'].forEach(f => o[f] += c[f]);
     for (const m in o.p) o.p[m] += c.p[m];
     for (const m in o.mv) o.mv[m] += c.mv[m];
     for (const s in c.svc) { o.svc[s] = o.svc[s] || {n:0,rev:0,cost:0}; o.svc[s].n += c.svc[s].n; o.svc[s].rev += c.svc[s].rev; o.svc[s].cost += c.svc[s].cost; }
@@ -539,9 +576,23 @@ function houseWeek(ws){
 }
 
 /* ---------- storage / sync ---------- */
-const fbUrl = p => `${FB}/closing/${p}.json`;
-async function fbGet(p){ const r = await fetch(fbUrl(p)); if (!r.ok) throw new Error(r.status); return r.json(); }
-async function fbPut(p, d){ const r = await fetch(fbUrl(p), {method: d===null?'DELETE':'PUT', headers:{'Content-Type':'application/json'}, body: d===null?undefined:JSON.stringify(d)}); if (!r.ok) throw new Error(r.status); }
+function saveAuth(a){ AUTH = a; lsSet('fechamento_auth', a ? JSON.stringify(a) : ''); }
+async function idToken(){
+  if (!CLOUD.apiKey) return '';                                  // older open database: no token
+  if (!AUTH || !AUTH.refreshToken) throw new Error('login');
+  if (AUTH.idToken && Date.now() < num(AUTH.exp) - 120000) return AUTH.idToken;
+  const r = await fetch('https://securetoken.googleapis.com/v1/token?key=' + encodeURIComponent(CLOUD.apiKey), {method:'POST',
+    headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:'grant_type=refresh_token&refresh_token=' + encodeURIComponent(AUTH.refreshToken)});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { if (r.status === 400 || r.status === 403) { saveAuth(null); } throw new Error(r.status === 400 || r.status === 403 ? 'login' : 'offline'); }
+  saveAuth(Object.assign({}, AUTH, { idToken: j.id_token, refreshToken: j.refresh_token, exp: Date.now() + num(j.expires_in) * 1000 }));
+  return AUTH.idToken;
+}
+async function fbUrl(p){ const tk = await idToken(); return `${FB}/closing/${p}.json` + (tk ? '?auth=' + encodeURIComponent(tk) : ''); }
+const httpErr = r => new Error(r.status === 401 || r.status === 403 ? 'denied' : String(r.status));
+async function fbGet(p){ const r = await fetch(await fbUrl(p)); if (!r.ok) throw httpErr(r); return r.json(); }
+async function fbPut(p, d){ const r = await fetch(await fbUrl(p), {method: d===null?'DELETE':'PUT', headers:{'Content-Type':'application/json'}, body: d===null?undefined:JSON.stringify(d)}); if (!r.ok) throw httpErr(r); }
+const errState = e => ['login','denied'].includes(e && e.message) ? e.message : 'offline';
 const pending = new Map(); let saveT = null, editing = 0;
 function saveLocal(){ lsSet('fechamento_data', JSON.stringify(DB)); }
 function queue(path){
@@ -551,13 +602,14 @@ function queue(path){
 function valueAt(path){ const parts = path.split('/'); let v = DB; for (const p of parts) v = v == null ? undefined : v[p]; return v === undefined ? null : v; }
 async function flush(){
   if (!FB) { pending.clear(); setSync('local'); return; }
+  if (needLogin()) { setSync('login'); return; }               // keep the changes; they go up after sign-in
   const paths = [...pending.keys()]; pending.clear();
   try { for (const p of paths) await fbPut(p, clean(valueAt(p))); setSync('synced'); }
-  catch(e){ paths.forEach(p=>pending.set(p,true)); setSync('offline'); clearTimeout(saveT); saveT = setTimeout(flush, 5000); }
+  catch(e){ paths.forEach(p=>pending.set(p,true)); const st = errState(e); setSync(st); clearTimeout(saveT); if (st === 'offline') saveT = setTimeout(flush, 5000); }
 }
 function clean(v){ return v == null ? null : JSON.parse(JSON.stringify(v)); }
 async function pull(){
-  if (!FB || pending.size || editing) return;
+  if (!FB || needLogin() || pending.size || editing) return;
   try {
     const data = await fbGet('');
     if (pending.size || editing) return;
@@ -565,7 +617,7 @@ async function pull(){
     const changed = JSON.stringify(next) !== JSON.stringify(DB);
     DB = next; saveLocal(); setSync('synced');
     if (changed && !document.activeElement?.matches('input,select,textarea')) render();
-  } catch(e){ setSync('offline'); }
+  } catch(e){ setSync(errState(e)); }
 }
 function mergeRemote(d){
   return { settings: Object.assign(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), d.settings || {}), days: d.days || {}, weeks: d.weeks || {},
@@ -574,20 +626,59 @@ function mergeRemote(d){
 function setSync(st){
   syncState = st;
   const dot = document.getElementById('sync-dot'), tx = document.getElementById('sync-txt');
-  dot.className = 'dot ' + (st==='synced'?'on':st==='offline'?'off':'');
+  dot.className = 'dot ' + (st==='synced'?'on':st==='offline'||st==='denied'?'off':'');
   tx.textContent = t(st);
 }
 async function boot(){
   try { const local = JSON.parse(lsGet('fechamento_data') || 'null'); if (local) DB = mergeRemote(local); } catch(e){}
   render();
-  if (FB) {
-    try { const data = await fbGet(''); if (data) { DB = mergeRemote(data); saveLocal(); }
-          else if (Object.keys(DB.days).length) { pending.set('settings',1); pending.set('days',1); pending.set('weeks',1); pending.set('house',1); flush(); } // first upload of local data
-          setSync('synced'); } catch(e){ setSync('offline'); }
-    render();
-    setInterval(pull, 8000);
-  } else setSync('local');
+  await startCloud();
+  if (needLogin()) loginOpen();
 }
+async function startCloud(){
+  if (!FB) { setSync('local'); return; }
+  if (needLogin()) { setSync('login'); return; }
+  try {
+    if (pending.size) { await flush(); if (pending.size) throw new Error(syncState); }   // changes made while signed out go up first
+    const data = await fbGet('');
+    if (data) { DB = mergeRemote(data); saveLocal(); }
+    else if (Object.keys(DB.days).length) { ['settings','days','weeks','house'].forEach(p => pending.set(p,1)); await flush(); }  // first upload of this device's data
+    if (!pending.size) setSync('synced');
+  } catch(e){ setSync(errState(e)); }
+  render();
+  if (!startCloud.timer) startCloud.timer = setInterval(pull, 8000);
+}
+function cloudPill(){ if (needLogin() || syncState === 'denied') loginOpen(); else go('set'); }
+function loginOpen(){
+  if (!FB || !CLOUD.apiKey) { go('set'); return; }
+  modal(`<h2>${t('loginTitle')}</h2><p class="muted" style="margin-bottom:12px">${t('loginHint')}</p>
+    <div class="field"><label>Email</label><input id="lg-email" type="email" autocomplete="username" value="${esc((AUTH && AUTH.email) || lsGet('fechamento_last_email') || '')}"></div><br>
+    <div class="field"><label>${t('password')}</label><input id="lg-pass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <div id="lg-err" class="neg" style="margin-top:8px;min-height:18px;font-size:13.5px"></div>
+    <div class="row" style="margin-top:8px;justify-content:flex-end"><button class="btn" onclick="closeModal()">${t('useOffline')}</button><button class="btn primary" id="lg-btn" onclick="doLogin()">${t('loginBtn')}</button></div>`);
+  setTimeout(() => { const e = document.getElementById('lg-email'); (e && e.value ? document.getElementById('lg-pass') : e)?.focus(); }, 50);
+}
+async function doLogin(){
+  const email = document.getElementById('lg-email').value.trim(), pass = document.getElementById('lg-pass').value;
+  const err = document.getElementById('lg-err'), btn = document.getElementById('lg-btn');
+  if (!email || !pass) { err.textContent = t('loginBad'); return; }
+  btn.disabled = true; err.textContent = '';
+  try {
+    const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + encodeURIComponent(CLOUD.apiKey), {method:'POST',
+      headers:{'Content-Type':'application/json'}, body: JSON.stringify({email, password:pass, returnSecureToken:true})});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error((j.error && j.error.message) || ('HTTP ' + r.status));
+    saveAuth({ email: j.email || email, uid: j.localId, idToken: j.idToken, refreshToken: j.refreshToken, exp: Date.now() + num(j.expiresIn) * 1000 });
+    lsSet('fechamento_last_email', email);
+    closeModal(); toast('✓ ' + AUTH.email);
+    await startCloud();
+  } catch(e){
+    const m = String(e.message || '');
+    err.textContent = /INVALID|PASSWORD|EMAIL_NOT_FOUND|USER_DISABLED/.test(m) ? t('loginBad') : /fetch|network/i.test(m) ? t('offline') : m;
+    btn.disabled = false;
+  }
+}
+function logout(){ if (!confirm(t('logoutConfirm'))) return; saveAuth(null); setSync('login'); render(); }
 document.addEventListener('focusin', e => { if (e.target.matches('input,select,textarea')) editing++; });
 document.addEventListener('focusout', e => { if (e.target.matches('input,select,textarea')) editing = Math.max(0, editing-1); });
 
@@ -641,7 +732,11 @@ function weekNav(){
     <button class="btn sm" onclick="CURW=weekStart(todayKey());render()">${t('thisWeekBtn')}</button>`;
 }
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-function weekTitle(ws){ const we = addDays(ws,6); return `${esc(fmtDate(ws,{day:'numeric',month:'short'}))} – ${esc(fmtDate(we,{day:'numeric',month:'short',year:'numeric'}))}`; }
+/* ISO week number (weeks start on Monday, week 1 has the first Thursday of the year) */
+function isoWeek(k){ const d = dparse(k); d.setDate(d.getDate() + 3 - (d.getDay()+6)%7); const j = new Date(d.getFullYear(), 0, 4);
+  return 1 + Math.round(((d - j) / 864e5 - 3 + (j.getDay()+6)%7) / 7); }
+const weekNo = k => `${t('week')} ${isoWeek(k)}`;
+function weekTitle(ws){ const we = addDays(ws,6); return `<span class="wk-badge">${esc(weekNo(ws))}</span>${esc(fmtDate(ws,{day:'numeric',month:'short'}))} – ${esc(fmtDate(we,{day:'numeric',month:'short',year:'numeric'}))}`; }
 
 /* ----- DAY ----- */
 /* One field for invoice # and service: "3230", "SOC $105" (picked from the list) or "3230 SOC" */
@@ -672,6 +767,7 @@ function acctOptions(cur){
   return h;
 }
 function payOptions(cur){ return ['cash','credit','check','house','split'].map(p=>`<option value="${p}" ${cur===p?'selected':''}>${t(p==='split'?'splitPay':p)}</option>`).join(''); }
+function qtyHint(c){ return c.q !== 1 && c.total ? `${r2(c.q)} × ${money(c.total / c.q)}` : ''; }
 function unpaidChip(c){
   if (!c.total && !c.paid) return '<span class="muted">—</span>';
   if (c.unpaid > 0.0099) return `<span class="chip red">${money(c.unpaid)}</span>`;
@@ -686,10 +782,11 @@ function renderTicket(tk, i){
   return `<div class="trow" data-i="${i}">
     <div class="n">${i+1}</div>
     <div class="c-inv"><span class="lbl">${t('invSvc')}</span><input list="svc-list" value="${esc(ticketLabel(tk))}" placeholder="${t('invSvcPh')}" autocomplete="off" onchange="tkLabel(${i},this.value)"></div>
+    <div class="c-qty"><span class="lbl">${t('qty')}</span><input class="num ${bad(tk.qty)}" inputmode="decimal" value="${esc(tk.qty)}" placeholder="1" onfocus="this.select()" oninput="tkInput(${i},'qty',this)"></div>
     <div><span class="lbl">${t('labor')}</span>${F('labor','0.00')}</div>
     <div><span class="lbl">${t('parts')}</span>${F('parts','0.00')}</div>
     <div><span class="lbl">${t('tax')}</span><div class="calc" data-f="tax">${money(c.tax)}</div></div>
-    <div class="c-total"><span class="lbl">${t('total')}</span><div class="calc total" data-f="total">${money(c.total)}</div></div>
+    <div class="c-total"><span class="lbl">${t('total')}</span><div class="calc total" data-f="total">${money(c.total)}</div><span class="qx" data-f="qx">${qtyHint(c)}</span></div>
     <div class="c-cost"><span class="lbl">${t('cost')}</span><div class="cost-wrap"><input class="num money ${tk.costManual?'':'auto'} ${bad(tk.cost)}" inputmode="decimal" data-f="cost" value="${tk.costManual?esc(tk.cost):c.cost.toFixed(2)}" oninput="tkInput(${i},'cost',this)" title="${tk.costManual?'':'auto'}">${tk.costManual?`<button class="reset" title="auto" onclick="tkCostAuto(${i})">↺</button>`:''}</div></div>
     <div class="c-pay"><span class="lbl">${t('pay')}</span><select onchange="tkPay(${i},this.value)">${payOptions(tk.pay)}</select>${isHouse?`<select onchange="tkSet(${i},'acct',this.value)" aria-label="${t('acct')}">${acctOptions(tk.acct)}</select>`:''}</div>
     <div class="c-paid"><span class="lbl">${t('paidCol')}</span>${tk.pay==='split'
@@ -713,18 +810,17 @@ function renderDay(){
       <button class="btn sm" onclick="setDay(addDays(CUR,1))" aria-label="+1">›</button>
       <button class="btn sm" onclick="setDay(todayKey())">${t('today')}</button>`,
     actions: `<button class="btn sm" onclick="printDay()">${t('exportDayPdf')}</button><button class="btn sm light" onclick="CURW=weekStart(CUR);go('week')">${t('viewWeek')}</button>`,
-    title: esc(cap(fmtDate(CUR))),
+    title: `<span class="wk-badge">${esc(weekNo(CUR))}</span>${esc(cap(fmtDate(CUR)))}`,
     gauges: [
       {cls:'hero', l:t('totalInvoice'), v:money(c.total), s:`${c.tickets} tickets, ${c.invoices} ${t('invoices').toLowerCase()}`, id:'total'},
       {cls:'cost', l:t('partCost'), v:money(c.cost), id:'cost'},
       {l:t('grossShort'), v:money(c.gross), neg:c.gross<0, id:'gross'},
-      {l:t('inspections'), v:c.inspN, s:money(c.inspAmt)},
-      {l:t('oilChanges'), v:c.oil}
+      {l:t('inspections'), v:c.inspN, s:money(c.inspAmt)}
     ]})}
   <div class="card">
     <h3>${t('tickets')}<span class="spacer"></span><button class="btn primary sm" onclick="tkAdd(3)" title="${t('add3title')}">${t('add3')}</button><button class="btn primary sm" onclick="tkAdd(1)">${t('addTicket')}</button></h3>
     ${d.tickets.length ? `<div class="tscroll"><div class="tscroll-inner">
-      <div class="thead"><div>#</div><div>${t('invSvc')}</div><div class="right">${t('labor')}</div><div class="right">${t('parts')}</div><div class="right">${t('tax')}</div><div class="right">${t('total')}</div><div class="right">${t('cost')}</div><div>${t('pay')}</div><div class="right">${t('paidCol')}</div><div>${t('unpaidCol')}</div><div></div></div>
+      <div class="thead"><div>#</div><div>${t('invSvc')}</div><div style="text-align:center">${t('qty')}</div><div class="right">${t('labor')}</div><div class="right">${t('parts')}</div><div class="right">${t('tax')}</div><div class="right">${t('total')}</div><div class="right">${t('cost')}</div><div>${t('pay')}</div><div class="right">${t('paidCol')}</div><div>${t('unpaidCol')}</div><div></div></div>
       ${d.tickets.map(renderTicket).join('')}
     </div></div>` : `<div class="empty">${t('noTickets')}</div>`}
     ${svcDatalist()}
@@ -791,6 +887,7 @@ function tkInput(i,f,el){
   const c = calcTicket(tk), row = el.closest('.trow');
   row.querySelector('[data-f=tax]').textContent = money(c.tax);
   row.querySelector('[data-f=total]').textContent = money(c.total);
+  const qx = row.querySelector('[data-f=qx]'); if (qx) qx.textContent = qtyHint(c);
   const ce = row.querySelector('[data-f=cost]'); if (f !== 'cost' && !tk.costManual) ce.value = c.cost.toFixed(2);
   if (f === 'paidAmt') el.classList.toggle('auto', String(tk.paidAmt).trim() === '');
   const pe = row.querySelector('[data-f=paid]'); if (pe && f !== 'paidAmt' && String(tk.paidAmt ?? '').trim() === '') pe.value = c.total.toFixed(2);
@@ -834,8 +931,7 @@ function renderWeek(){
       {cls:'cost', l:t('partCost'), v:money(w.cost)},
       {cls:'cost', l:t('payroll'), v:money(w.payroll)},
       {l:t('invoices'), v:w.invoices, s:`${w.tickets} tickets`},
-      {l:t('inspections'), v:w.inspN, s:`${t('inspProfit').toLowerCase()} ${money(w.inspProfit)}`},
-      {l:t('oilChanges'), v:w.oil}
+      {l:t('inspections'), v:w.inspN, s:`${t('inspProfit').toLowerCase()} ${money(w.inspProfit)}`}
     ]})}
   <div class="grid2">
     <div>
@@ -868,9 +964,8 @@ function renderWeek(){
     <div>
       <div class="card"><h3>${t('svcCount')}</h3><table class="t">
         <tr><th>${t('svc')}</th><th class="v">${t('qty')}</th><th class="v">${t('revenue')}</th><th class="v">${t('cost')}</th></tr>
-        ${svcRows(w).map(([k,v])=>`<tr><td>${esc(k)}${isOil(k)?' <span class="chip red">'+t('oilChip')+'</span>':''}</td><td class="v">${v.n}</td><td class="v">${money(v.rev)}</td><td class="v">${money(v.cost)}</td></tr>`).join('')}
+        ${svcRows(w).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="v">${v.n}</td><td class="v">${money(v.rev)}</td><td class="v">${money(v.cost)}</td></tr>`).join('')}
         <tr><td>${t('inspections').toUpperCase()}</td><td class="v">${w.inspN}</td><td class="v">${money(w.inspAmt)}</td><td class="v">${money(w.inspCost)}</td></tr>
-        <tr class="tot"><td>${t('oilChanges')}</td><td class="v">${w.oil}</td><td></td><td></td></tr>
       </table></div>
       <div class="card"><h3>${t('dayTotals')} — ${t('week').toLowerCase()}</h3><table class="t">
         ${R(t('labor'),w.labor)}${R(t('parts'),w.parts)}${R(t('tax'),w.tax)}${R(t('totalInvoice'),w.total,'tot')}${R(t('partCost'),w.cost,'hl')}
@@ -887,9 +982,9 @@ function renderWeek(){
     </div>
   </div>
   <div class="card"><h3>${t('byDay')}</h3><div style="overflow-x:auto"><table class="t" style="min-width:760px">
-    <tr><th>${t('day')}</th><th class="v">Tickets</th><th class="v">${t('invoices')}</th><th class="v">${t('labor')}</th><th class="v">${t('parts')}</th><th class="v">${t('tax')}</th><th class="v">${t('totalInvoice')}</th><th class="v">${t('partCost')}</th><th class="v">${t('insp')}</th><th class="v">${t('oilChanges')}</th><th class="v">${t('unpaid')}</th></tr>
-    ${w.days.map(({k,c})=>`<tr class="click" onclick="CUR='${k}';go('day')"><td>${esc(fmtShort(k))}</td><td class="v">${c.tickets}</td><td class="v">${c.invoices}</td><td class="v">${money(c.labor)}</td><td class="v">${money(c.parts)}</td><td class="v">${money(c.tax)}</td><td class="v">${money(c.total)}</td><td class="v">${money(c.cost)}</td><td class="v">${c.inspN}</td><td class="v">${c.oil}</td><td class="v ${Math.abs(c.unpaid)>0.0099?'neg':''}">${money(c.unpaid)}</td></tr>`).join('')}
-    <tr class="tot"><td>${t('total')}</td><td class="v">${w.tickets}</td><td class="v">${w.invoices}</td><td class="v">${money(w.labor)}</td><td class="v">${money(w.parts)}</td><td class="v">${money(w.tax)}</td><td class="v">${money(w.total)}</td><td class="v">${money(w.cost)}</td><td class="v">${w.inspN}</td><td class="v">${w.oil}</td><td class="v">${money(w.unpaid)}</td></tr>
+    <tr><th>${t('day')}</th><th class="v">Tickets</th><th class="v">${t('invoices')}</th><th class="v">${t('labor')}</th><th class="v">${t('parts')}</th><th class="v">${t('tax')}</th><th class="v">${t('totalInvoice')}</th><th class="v">${t('partCost')}</th><th class="v">${t('insp')}</th><th class="v">${t('unpaid')}</th></tr>
+    ${w.days.map(({k,c})=>`<tr class="click" onclick="CUR='${k}';go('day')"><td>${esc(fmtShort(k))}</td><td class="v">${c.tickets}</td><td class="v">${c.invoices}</td><td class="v">${money(c.labor)}</td><td class="v">${money(c.parts)}</td><td class="v">${money(c.tax)}</td><td class="v">${money(c.total)}</td><td class="v">${money(c.cost)}</td><td class="v">${c.inspN}</td><td class="v ${Math.abs(c.unpaid)>0.0099?'neg':''}">${money(c.unpaid)}</td></tr>`).join('')}
+    <tr class="tot"><td>${t('total')}</td><td class="v">${w.tickets}</td><td class="v">${w.invoices}</td><td class="v">${money(w.labor)}</td><td class="v">${money(w.parts)}</td><td class="v">${money(w.tax)}</td><td class="v">${money(w.total)}</td><td class="v">${money(w.cost)}</td><td class="v">${w.inspN}</td><td class="v">${money(w.unpaid)}</td></tr>
   </table></div></div>`;
 }
 function wkMut(fn, soon){ const wk = getWeek(CURW); fn(wk); putWeek(CURW, wk); soon ? renderSoon() : render(); }
@@ -1013,12 +1108,11 @@ function renderSettings(){
     </div>
     <div>
       <div class="card"><h3>${t('svcCatalog')}<span class="spacer"></span><button class="btn sm" onclick="svcAdd()">${t('addSvc')}</button></h3>
-        <div class="list-row" style="grid-template-columns:1fr 80px 80px 60px 34px;font-size:12.5px;font-weight:600;color:var(--ink-3)"><span>${t('name')}</span><span class="right">${t('price')}</span><span class="right">${t('cost')}</span><span>${t('isOil')}</span><span></span></div>
-        ${s.services.map((x,i)=>`<div class="list-row" style="grid-template-columns:1fr 80px 80px 60px 34px">
+        <div class="list-row" style="grid-template-columns:1fr 90px 90px 34px;font-size:12.5px;font-weight:600;color:var(--ink-3)"><span>${t('name')}</span><span class="right">${t('price')}</span><span class="right">${t('cost')}</span><span></span></div>
+        ${s.services.map((x,i)=>`<div class="list-row" style="grid-template-columns:1fr 90px 90px 34px">
           <input value="${esc(x.name)}" onchange="svcSet(${i},'name',this.value.toUpperCase())">
           <input class="num money" inputmode="decimal" value="${esc(x.price)}" onchange="svcSet(${i},'price',num(this.value))">
           <input class="num money" inputmode="decimal" value="${esc(x.cost)}" onchange="svcSet(${i},'cost',num(this.value))">
-          <input type="checkbox" style="width:auto" ${x.oil?'checked':''} onchange="svcSet(${i},'oil',this.checked)">
           <button class="btn icon" onclick="svcDel(${i})">✕</button></div>`).join('')}
       </div>
       <div class="card"><h3>${t('backup')}</h3>
@@ -1027,9 +1121,17 @@ function renderSettings(){
         <p class="muted" style="margin-bottom:8px">${t('importHelp')}</p>
         <button class="btn primary" onclick="document.getElementById('file-xls').click()">${t('importXls')}</button>
       </div>
-      <div class="card"><h3>${t('db')}</h3>
-        <div class="field"><label>${t('dbUrl')}</label><input id="db-url" value="${esc(FB)}" placeholder="https://…firebaseio.com"></div>
-        <div class="row" style="margin-top:8px"><button class="btn" onclick="saveDb()">${t('saveDb')}</button><span class="muted">${t(syncState)}</span></div>
+      <div class="card" id="cloud-card"><h3>${t('cloudTitle')}</h3>
+        <div class="cloud-st"><span class="dot ${syncState==='synced'?'on':syncState==='offline'||syncState==='denied'?'off':''}"></span><b>${t(syncState)}</b>
+          ${FB && CLOUD.apiKey ? (AUTH && AUTH.refreshToken ? `<span class="muted">${t('loggedAs')} ${esc(AUTH.email||'')}</span><span class="spacer"></span><button class="btn sm" onclick="logout()">${t('logout')}</button>`
+                                                          : `<span class="spacer"></span><button class="btn sm primary" onclick="loginOpen()">${t('loginBtn')}</button>`) : ''}</div>
+        <p class="muted" style="margin-bottom:10px">${t('cloudHint')}</p>
+        <div class="field"><label>${t('apiKey')}</label><input id="cl-key" value="${esc(CLOUD.apiKey)}" placeholder="AIza…" autocomplete="off" spellcheck="false"></div><br>
+        <div class="field"><label>${t('dbUrl')}</label><input id="db-url" value="${esc(FB)}" placeholder="https://…firebaseio.com" autocomplete="off" spellcheck="false"></div>
+        ${FB && !CLOUD.apiKey ? `<p class="neg" style="margin-top:8px;font-size:13px">${t('cloudLegacy')}</p>` : ''}
+        <div class="row" style="margin-top:10px"><button class="btn" onclick="saveDb()">${t('saveDb')}</button></div>
+        ${FB && CLOUD.apiKey ? `<hr style="border:none;border-top:1px solid var(--line);margin:14px 0">
+        <div class="field"><label>${t('shareLink')}</label><div class="row" style="flex-wrap:nowrap"><input id="cl-link" readonly value="${esc(cloudLink())}" onfocus="this.select()"><button class="btn sm" onclick="copyLink()">${t('copy')}</button></div></div>` : ''}
       </div>
     </div>
   </div>`;
@@ -1039,14 +1141,19 @@ function setNum(f,v){ setMut(s => s[f] = num(v), true); }
 function listAdd(k){ setMut(s => s[k].push('')); }
 function listSet(k,i,v){ setMut(s => s[k][i] = v.trim().toUpperCase(), true); }
 function listDel(k,i){ if (!confirm(t('delConfirm'))) return; setMut(s => s[k].splice(i,1)); }
-function svcAdd(){ setMut(s => s.services.push({id:uid(), name:'', price:0, cost:0, oil:false})); }
+function svcAdd(){ setMut(s => s.services.push({id:uid(), name:'', price:0, cost:0})); }
 function svcSet(i,f,v){ setMut(s => s.services[i][f] = v, true); }
 function svcDel(i){ if (!confirm(t('delConfirm'))) return; setMut(s => s.services.splice(i,1)); }
 function saveDb(){
-  const u = document.getElementById('db-url').value.trim().replace(/\/$/,'');
-  if (u && !u.includes('firebaseio.com') && !u.includes('firebasedatabase.app')) { alert('URL inválida'); return; }
-  FB = u; lsSet('fechamento_fb_url', u); location.reload();
+  const u = document.getElementById('db-url').value.trim().replace(/\/$/,''), k = document.getElementById('cl-key').value.trim();
+  if (u && !okDbUrl(u)) { alert('URL inválida (https://….firebaseio.com ou ….firebasedatabase.app)'); return; }
+  if (k && !/^[\w-]{20,}$/.test(k)) { alert('API Key inválida'); return; }
+  if (u !== CLOUD.dbUrl || k !== CLOUD.apiKey) saveAuth(null);
+  lsSet('fechamento_cloud', JSON.stringify({apiKey:k, dbUrl:u})); lsSet('fechamento_fb_url', '');
+  location.reload();
 }
+function cloudLink(){ return location.origin + location.pathname + '#cloud=' + encodeURIComponent(btoa(JSON.stringify({k:CLOUD.apiKey, u:FB}))); }
+function copyLink(){ const el = document.getElementById('cl-link'); el.select(); try { navigator.clipboard.writeText(el.value).then(()=>toast(t('copied')), ()=>{ document.execCommand('copy'); toast(t('copied')); }); } catch(e){ document.execCommand('copy'); toast(t('copied')); } }
 
 /* ---------- reports: PDF (print) ---------- */
 function repHead(title, sub){ return `<div class="rep-head"><img src="./assets/planet-emblem.webp" alt=""><div><h1>${esc(title)}</h1><div>Planet Automotive Group — ${esc(sub)}</div><div style="opacity:.7;font-size:9px">${t('generated')} ${new Date().toLocaleString(LANG==='pt'?'pt-BR':'en-US')}</div></div></div>`; }
@@ -1055,9 +1162,9 @@ function weekReportHTML(ws){
   const we = addDays(ws,6), w = calcWeek(ws), wk = getWeek(ws), s = S(), hw = houseWeek(ws);
   const R = (l,v,cls='') => `<tr class="${cls}"><td>${l}</td><td class="v">${money(v)}</td></tr>`;
   const tickets = weekDays(ws).flatMap(k => getDay(k).tickets.map(tk => ({k, tk, c: calcTicket(tk)})));
-  return repHead(t('reportTitle'), `${fmtDate(ws)} — ${fmtDate(we)}`) + `
+  return repHead(t('reportTitle'), `${weekNo(ws)} · ${fmtDate(ws)} — ${fmtDate(we)}`) + `
   <div class="kp"><div>${t('profit')}<b>${money(w.profit)}</b></div><div>${t('totalInvoice')}<b>${money(w.total)}</b></div><div>${t('partCost')}<b>${money(w.cost)}</b></div><div>${t('payroll')}<b>${money(w.payroll)}</b></div>
-  <div>${t('invoices')}<b>${w.invoices}</b></div><div>${t('inspections')}<b>${w.inspN}</b></div><div>${t('oilChanges')}<b>${w.oil}</b></div><div>${t('inspProfit')}<b>${money(w.inspProfit)}</b></div></div>
+  <div>${t('invoices')}<b>${w.invoices}</b></div><div>${t('inspections')}<b>${w.inspN}</b></div><div>${t('inspProfit')}<b>${money(w.inspProfit)}</b></div></div>
   <div class="cols"><div>
     <h2>${t('dayTotals')}</h2><table>${R(t('labor'),w.labor)}${R(t('parts'),w.parts)}${R(t('tax'),w.tax)}${R(t('totalInvoice'),w.total,'tot')}${R(t('partCost'),w.cost)}
       ${R(t('cash'),w.p.cash)}${R(t('credit'),w.p.credit)}${R(t('check'),w.p.check)}${R(t('house'),w.p.house)}${R(t('unpaidBal'),w.unpaid)}</table>
@@ -1067,14 +1174,14 @@ function weekReportHTML(ws){
     <h2>${t('svcCount')}</h2><table><tr><th>${t('svc')}</th><th class="v">${t('qty')}</th><th class="v">${t('revenue')}</th><th class="v">${t('cost')}</th></tr>
       ${svcRows(w).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="v">${v.n}</td><td class="v">${money(v.rev)}</td><td class="v">${money(v.cost)}</td></tr>`).join('')}
       <tr><td>${t('inspections').toUpperCase()}</td><td class="v">${w.inspN}</td><td class="v">${money(w.inspAmt)}</td><td class="v">${money(w.inspCost)}</td></tr>
-      <tr class="tot"><td>${t('oilChanges')}</td><td class="v">${w.oil}</td><td></td><td></td></tr></table>
+</table>
     <h2>${t('payroll')}</h2><table>${wk.payroll.map(p=>R(esc(p.name||'—'),num(p.amount))).join('')}${wk.deducts.map(p=>R(esc(p.desc||t('deducts').split(' (')[0]),num(p.amount))).join('')}${R(t('payroll'),w.payroll,'tot')}</table>
     <h2>${t('cashRec')}</h2><table>${R(t('startCash'),w.startCash)}${R(t('cashIn'),w.p.cash)}${R(t('cashMisc'),w.mv.miscin+w.collections)}${R(t('cashOut'),-(w.mv.partout+w.mv.expense+w.mv.food))}${R(t('cashDep'),-w.mv.deposit)}${R(t('cashPay'),-w.payrollCash)}${R(t('cashShould'),w.cashShould,'tot')}
       ${w.cashHave===null?'':R(t('cashHave'),w.cashHave)+R(t('diff'),w.diff,'tot')}</table>
   </div></div>
-  <h2>${t('byDay')}</h2><table><tr><th>${t('day')}</th><th class="v">Tickets</th><th class="v">${t('invoices')}</th><th class="v">${t('labor')}</th><th class="v">${t('parts')}</th><th class="v">${t('tax')}</th><th class="v">${t('total')}</th><th class="v">${t('cost')}</th><th class="v">${t('insp')}</th><th class="v">${t('oilChanges')}</th></tr>
-    ${w.days.map(({k,c})=>`<tr><td>${esc(fmtShort(k))}</td><td class="v">${c.tickets}</td><td class="v">${c.invoices}</td><td class="v">${money(c.labor)}</td><td class="v">${money(c.parts)}</td><td class="v">${money(c.tax)}</td><td class="v">${money(c.total)}</td><td class="v">${money(c.cost)}</td><td class="v">${c.inspN}</td><td class="v">${c.oil}</td></tr>`).join('')}
-    <tr class="tot"><td>${t('total')}</td><td class="v">${w.tickets}</td><td class="v">${w.invoices}</td><td class="v">${money(w.labor)}</td><td class="v">${money(w.parts)}</td><td class="v">${money(w.tax)}</td><td class="v">${money(w.total)}</td><td class="v">${money(w.cost)}</td><td class="v">${w.inspN}</td><td class="v">${w.oil}</td></tr></table>
+  <h2>${t('byDay')}</h2><table><tr><th>${t('day')}</th><th class="v">Tickets</th><th class="v">${t('invoices')}</th><th class="v">${t('labor')}</th><th class="v">${t('parts')}</th><th class="v">${t('tax')}</th><th class="v">${t('total')}</th><th class="v">${t('cost')}</th><th class="v">${t('insp')}</th></tr>
+    ${w.days.map(({k,c})=>`<tr><td>${esc(fmtShort(k))}</td><td class="v">${c.tickets}</td><td class="v">${c.invoices}</td><td class="v">${money(c.labor)}</td><td class="v">${money(c.parts)}</td><td class="v">${money(c.tax)}</td><td class="v">${money(c.total)}</td><td class="v">${money(c.cost)}</td><td class="v">${c.inspN}</td></tr>`).join('')}
+    <tr class="tot"><td>${t('total')}</td><td class="v">${w.tickets}</td><td class="v">${w.invoices}</td><td class="v">${money(w.labor)}</td><td class="v">${money(w.parts)}</td><td class="v">${money(w.tax)}</td><td class="v">${money(w.total)}</td><td class="v">${money(w.cost)}</td><td class="v">${w.inspN}</td></tr></table>
   <h2>${t('houseTitle')}</h2>${houseTableHTML(hw)}
   <h2>Tickets</h2>${ticketsTableHTML(tickets)}`;
 }
@@ -1085,16 +1192,16 @@ function houseTableHTML(hw){
     <tr class="tot"><td>${t('total')}</td><td class="v">${money(T.thisWeek||0)}</td><td class="v">${money(T.pastDue||0)}</td><td class="v">${money(T.totalDue||0)}</td><td class="v">${money(T.paid||0)}</td><td></td><td class="v">${money(T.outstanding||0)}</td></tr></table>`;
 }
 function ticketsTableHTML(list){
-  return `<table><tr><th>${t('day')}</th><th>${t('invSvc')}</th><th class="v">${t('labor')}</th><th class="v">${t('parts')}</th><th class="v">${t('tax')}</th><th class="v">${t('total')}</th><th class="v">${t('cost')}</th><th>${t('pay')}</th><th class="v">${t('unpaidCol')}</th></tr>
-    ${list.map(({k,tk,c})=>`<tr><td>${esc(fmtShort(k))}</td><td>${esc(ticketLabel(tk))}</td><td class="v">${money(c.labor)}</td><td class="v">${money(c.parts)}</td><td class="v">${money(c.tax)}</td><td class="v">${money(c.total)}</td><td class="v">${money(c.cost)}</td><td>${payLabel(tk,c)}</td><td class="v">${Math.abs(c.unpaid)>0.0099?money(c.unpaid):'✓'}</td></tr>`).join('') || `<tr><td colspan="9">${t('noData')}</td></tr>`}</table>`;
+  return `<table><tr><th>${t('day')}</th><th>${t('invSvc')}</th><th class="v">${t('qty')}</th><th class="v">${t('labor')}</th><th class="v">${t('parts')}</th><th class="v">${t('tax')}</th><th class="v">${t('total')}</th><th class="v">${t('cost')}</th><th>${t('pay')}</th><th class="v">${t('unpaidCol')}</th></tr>
+    ${list.map(({k,tk,c})=>`<tr><td>${esc(fmtShort(k))}</td><td>${esc(ticketLabel(tk))}</td><td class="v">${r2(c.q)}</td><td class="v">${money(c.labor)}</td><td class="v">${money(c.parts)}</td><td class="v">${money(c.tax)}</td><td class="v">${money(c.total)}</td><td class="v">${money(c.cost)}</td><td>${payLabel(tk,c)}</td><td class="v">${Math.abs(c.unpaid)>0.0099?money(c.unpaid):'✓'}</td></tr>`).join('') || `<tr><td colspan="10">${t('noData')}</td></tr>`}</table>`;
 }
 function payLabel(tk,c){ const parts = Object.entries(c.p).filter(([,v])=>v).map(([m,v])=> tk.pay==='split' ? `${t(m)} ${money(v)}` : t(m)); let s = parts.join(' + ') || t('unpaid'); if (c.p.house && tk.acct) s += ' · ' + tk.acct; return esc(s); }
 function printWeek(){ doPrint(weekReportHTML(CURW)); }
-function printHouse(){ doPrint(repHead(t('houseTitle'), `${fmtDate(CURW)} — ${fmtDate(addDays(CURW,6))}`) + `<h2>${t('houseTitle')}</h2>` + houseTableHTML(houseWeek(CURW))); }
+function printHouse(){ doPrint(repHead(t('houseTitle'), `${weekNo(CURW)} · ${fmtDate(CURW)} — ${fmtDate(addDays(CURW,6))}`) + `<h2>${t('houseTitle')}</h2>` + houseTableHTML(houseWeek(CURW))); }
 function printDay(){
   const c = calcDay(CUR), d = getDay(CUR);
   const R = (l,v,cls='') => `<tr class="${cls}"><td>${l}</td><td class="v">${money(v)}</td></tr>`;
-  doPrint(repHead(t('dayReport'), fmtDate(CUR)) + `
+  doPrint(repHead(t('dayReport'), `${fmtDate(CUR)} · ${weekNo(CUR)}`) + `
     <div class="kp"><div>${t('totalInvoice')}<b>${money(c.total)}</b></div><div>${t('partCost')}<b>${money(c.cost)}</b></div><div>${t('invoices')}<b>${c.invoices}</b></div><div>${t('inspections')}<b>${c.inspN}</b></div></div>
     <h2>Tickets</h2>${ticketsTableHTML(d.tickets.map(tk=>({k:CUR, tk, c:calcTicket(tk)})))}
     <div class="cols"><div><h2>${t('dayTotals')}</h2><table>${R(t('labor'),c.labor)}${R(t('parts'),c.parts)}${R(t('tax'),c.tax)}${R(t('totalInvoice'),c.total,'tot')}${R(t('partCost'),c.cost)}${R(t('grossDay'),c.gross,'tot')}</table></div>
@@ -1110,19 +1217,19 @@ function exportWeekXlsx(){
   const wb = XLSX.utils.book_new();
   const add = (name, rows, widths) => { const sh = XLSX.utils.aoa_to_sheet(rows); if (widths) sh['!cols'] = widths.map(wch=>({wch})); XLSX.utils.book_append_sheet(wb, sh, name.slice(0,31)); };
   add(LANG==='pt'?'Resumo':'Summary', [
-    ['Planet Automotive', t('reportTitle')], [t('week'), ws + ' — ' + addDays(ws,6)], [],
+    ['Planet Automotive', t('reportTitle')], [t('week'), isoWeek(ws)], [LANG==='pt'?'Período':'Period', ws + ' — ' + addDays(ws,6)], [],
     [t('labor'), r(w.labor)], [t('parts'), r(w.parts)], [t('tax'), r(w.tax)], [t('totalInvoice'), r(w.total)], [t('partCost'), r(w.cost)], [],
     [t('cash'), r(w.p.cash)], [t('credit'), r(w.p.credit)], [t('check'), r(w.p.check)], [t('house'), r(w.p.house)], [t('unpaidBal'), r(w.unpaid)], [],
     [t('totalInvoice'), r(w.total)], [t('plusMisc'), r(w.mv.miscin)], [t('minusCost'), -r(w.cost)], [t('minusTax'), -r(w.tax)], [t('minusPay'), -r(w.payroll)], [t('minusDed'), -r(w.deducts)], [t('profit'), r(w.profit)], [],
-    [t('invoices'), w.invoices], ['Tickets', w.tickets], [t('oilChanges'), w.oil], [t('inspections'), w.inspN], [t('inspAmt'), r(w.inspAmt)], [t('inspCost'), r(w.inspCost)], [t('inspProfit'), r(w.inspProfit)], [t('profitAll'), r(w.profit + w.inspProfit)], [],
+    [t('invoices'), w.invoices], ['Tickets', w.tickets], [t('inspections'), w.inspN], [t('inspAmt'), r(w.inspAmt)], [t('inspCost'), r(w.inspCost)], [t('inspProfit'), r(w.inspProfit)], [t('profitAll'), r(w.profit + w.inspProfit)], [],
     [t('startCash'), r(w.startCash)], [t('cashShould'), r(w.cashShould)], [t('cashHave'), w.cashHave===null?'':r(w.cashHave)], [t('diff'), w.diff===null?'':r(w.diff)]
   ], [44,16]);
-  add(LANG==='pt'?'Por dia':'By day', [[t('day'),'Tickets',t('invoices'),t('labor'),t('parts'),t('tax'),t('totalInvoice'),t('partCost'),t('cash'),t('credit'),t('check'),t('house'),t('unpaid'),t('inspections'),t('oilChanges')],
-    ...w.days.map(({k,c})=>[k,c.tickets,c.invoices,r(c.labor),r(c.parts),r(c.tax),r(c.total),r(c.cost),r(c.p.cash),r(c.p.credit),r(c.p.check),r(c.p.house),r(c.unpaid),c.inspN,c.oil]),
-    [t('total'),w.tickets,w.invoices,r(w.labor),r(w.parts),r(w.tax),r(w.total),r(w.cost),r(w.p.cash),r(w.p.credit),r(w.p.check),r(w.p.house),r(w.unpaid),w.inspN,w.oil]], [12,8,9,11,11,10,13,12,11,11,11,11,11,10,10]);
-  add('Tickets', [[t('date'),t('inv'),t('svc'),t('labor'),t('parts'),t('tax'),t('total'),t('cost'),t('cash'),t('credit'),t('check'),t('house'),t('acct'),t('unpaidCol')],
-    ...weekDays(ws).flatMap(k => getDay(k).tickets.map(tk => { const c = calcTicket(tk); return [k, tk.inv, tk.svc, r(c.labor), r(c.parts), r(c.tax), r(c.total), r(c.cost), r(c.p.cash), r(c.p.credit), r(c.p.check), r(c.p.house), tk.acct||'', r(c.unpaid)]; }))], [11,10,14,10,10,9,11,11,10,10,10,10,20,10]);
-  add(LANG==='pt'?'Serviços':'Services', [[t('svc'),t('qty'),t('revenue'),t('cost')], ...svcRows(w).map(([k,v])=>[k,v.n,r(v.rev),r(v.cost)]), [t('inspections').toUpperCase(), w.inspN, r(w.inspAmt), r(w.inspCost)], [], [t('oilChanges'), w.oil], [t('invoices'), w.invoices]], [22,8,12,12]);
+  add(LANG==='pt'?'Por dia':'By day', [[t('day'),'Tickets',t('invoices'),t('labor'),t('parts'),t('tax'),t('totalInvoice'),t('partCost'),t('cash'),t('credit'),t('check'),t('house'),t('unpaid'),t('inspections')],
+    ...w.days.map(({k,c})=>[k,c.tickets,c.invoices,r(c.labor),r(c.parts),r(c.tax),r(c.total),r(c.cost),r(c.p.cash),r(c.p.credit),r(c.p.check),r(c.p.house),r(c.unpaid),c.inspN]),
+    [t('total'),w.tickets,w.invoices,r(w.labor),r(w.parts),r(w.tax),r(w.total),r(w.cost),r(w.p.cash),r(w.p.credit),r(w.p.check),r(w.p.house),r(w.unpaid),w.inspN]], [12,8,9,11,11,10,13,12,11,11,11,11,11,10]);
+  add('Tickets', [[t('date'),t('inv'),t('svc'),t('qty'),t('labor'),t('parts'),t('tax'),t('total'),t('cost'),t('cash'),t('credit'),t('check'),t('house'),t('acct'),t('unpaidCol')],
+    ...weekDays(ws).flatMap(k => getDay(k).tickets.map(tk => { const c = calcTicket(tk); return [k, tk.inv, tk.svc, r2(c.q), r(c.labor), r(c.parts), r(c.tax), r(c.total), r(c.cost), r(c.p.cash), r(c.p.credit), r(c.p.check), r(c.p.house), tk.acct||'', r(c.unpaid)]; }))], [11,10,14,6,10,10,9,11,11,10,10,10,10,20,10]);
+  add(LANG==='pt'?'Serviços':'Services', [[t('svc'),t('qty'),t('revenue'),t('cost')], ...svcRows(w).map(([k,v])=>[k,v.n,r(v.rev),r(v.cost)]), [t('inspections').toUpperCase(), w.inspN, r(w.inspAmt), r(w.inspCost)], [], [t('invoices'), w.invoices]], [22,8,12,12]);
   add('Payroll', [[t('employee'),t('amount'),t('fromCash')], ...wk.payroll.map(p=>[p.name, r(num(p.amount)), p.cash?'X':'']), [t('payroll'), r(w.payroll)], [], [t('deducts')], ...wk.deducts.map(p=>[p.desc, r(num(p.amount)), p.date])], [30,12,12]);
   const hw = houseWeek(ws);
   add('In House', [[t('account'),t('thisWeek'),t('pastDue'),t('totalDue'),t('amtPaid'),t('date')+' / '+t('payType'),t('outstanding')],
@@ -1131,7 +1238,7 @@ function exportWeekXlsx(){
     [t('houseInv')], [t('date'), t('account'), t('inv'), t('amount')], ...hw.flatMap(h=>h.weekCharges.map(c=>[c.date, h.name, c.inv, r(c.amount)]))], [24,14,14,14,14,24,16]);
   add('Cash', [[t('date'),t('desc'),t('amount')], ...weekDays(ws).flatMap(k => getDay(k).moves.map(m => [k, t('mv_'+m.type)+(m.desc?' — '+m.desc:''), r(num(m.amount))])),
     ...Object.values(DB.house.payments||{}).filter(p=>p&&p.type==='cash'&&p.date>=ws&&p.date<=addDays(ws,6)).map(p=>[p.date, 'Collections H.C. — '+(p.acct||''), r(p.amount)])], [12,40,12]);
-  XLSX.writeFile(wb, `Planet-Fechamento-${ws}.xlsx`);
+  XLSX.writeFile(wb, `Planet-Fechamento-${t('week')}-${isoWeek(ws)}-${ws}.xlsx`);
 }
 
 /* ---------- backup ---------- */
@@ -1176,7 +1283,7 @@ function doImport(wb){
       if (!labor && !parts && !misc && (label === undefined || label === '')) return;
       const lab = String(label ?? '').trim();
       const isInv = /^\d+$/.test(lab);
-      const tk = normTicket({ id:uid(), inv: isInv ? lab : '', svc: isInv ? '' : lab.toUpperCase(), ref: V(sh,c+'6') != null ? String(V(sh,c+'6')) : '',
+      const tk = normTicket({ id:uid(), inv: isInv ? lab : '', svc: isInv ? '' : lab.toUpperCase(), qty:'1', ref: V(sh,c+'6') != null ? String(V(sh,c+'6')) : '',
         labor: (labor || misc) ? String(r2(labor + misc)) : '', parts: parts ? String(parts) : '', cost: String(r2(N(sh,c+'14'))), costManual: true });
       const used = Object.entries(pc).filter(([,v]) => v);
       const total = calcTicket(tk).total;
