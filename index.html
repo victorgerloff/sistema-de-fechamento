@@ -18,11 +18,12 @@
   /* Planet Automotive Group — from the logo: graphite backdrop, chrome rim, shield red */
   --graphite-0:#141518; --graphite-1:#1C1D20; --graphite-2:#2A2B2F; --graphite-3:#3A3B3F;
   --chrome-hi:#FFFFFF; --chrome:#D9DCE0; --chrome-mid:#A9AEB4; --steel:#8E9399; --steel-dk:#5E6369;
-  --red:#C8102E; --red-hi:#E0283F; --red-dk:#7D0B1C; --red-bg:rgba(224,40,63,.15);
+  --red:#C8102E; --red-hi:#E0283F; --red-dk:#7D0B1C; --red-bg:#F2D6DB;
   /* dark work surface: graphite layers from the logo backdrop */
-  --floor:#141518; --sheet:#25262A; --surface:#1C1D20; --field:#121315; --line:#303237; --line-2:#44474D; --surface2:#2A2B2F;
-  --ink:#ECEEF0; --ink-2:#B8BDC3; --ink-3:#878D94;
-  --ok:#5ED394; --ok-bg:rgba(61,220,132,.13); --warn:#F2C062; --warn-bg:rgba(242,192,98,.14);
+  /* black page; the big blocks are soft brushed chrome (from the logo), dark ink on top */
+  --floor:#0B0B0C; --surface:#E2E4E7; --sheet:#D5D8DC; --surface2:#CCD0D4; --field:#F2F3F4; --line:#C3C7CC; --line-2:#A6ABB1;
+  --ink:#17181B; --ink-2:#3C4046; --ink-3:#5C6168;
+  --ok:#17663A; --ok-bg:#CFE9D9; --warn:#7A4F00; --warn-bg:#F6E5BC;
   --chrome-grad:linear-gradient(180deg,#FFFFFF 0%,#E4E6E9 38%,#9097A0 52%,#C9CDD2 70%,#F3F4F5 100%);
   --r:5px;
   --ui:'Archivo',system-ui,sans-serif;
@@ -34,7 +35,7 @@
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;}
-body{font-family:var(--ui);font-size:15px;line-height:1.5;color:var(--ink);min-height:100vh;background:var(--floor);font-feature-settings:'tnum' 0;}
+body{font-family:var(--ui);font-size:15px;line-height:1.5;color:var(--chrome);min-height:100vh;background:var(--floor);font-feature-settings:'tnum' 0;}
 button{font-family:inherit;cursor:pointer;}
 :focus-visible{outline:2px solid var(--red);outline-offset:2px;}
 input,select,textarea{font-family:inherit;font-size:14.5px;border:1px solid var(--line-2);border-radius:var(--r);padding:7px 9px;background:var(--field);color:var(--ink);width:100%;min-width:0;min-height:36px;}
@@ -92,7 +93,7 @@ button.pill{cursor:pointer;font-family:inherit;}
 }
 
 /* PLATE — the header band of every tab */
-.plate{position:relative;background:var(--graphite-1);border:1px solid var(--line);color:var(--chrome);border-radius:var(--r);padding:20px 24px 0;margin-bottom:22px;overflow:hidden;}
+.plate{position:relative;background:var(--graphite-1);border:1px solid var(--graphite-2);color:var(--chrome);border-radius:var(--r);padding:20px 24px 0;margin-bottom:22px;overflow:hidden;}
 .plate-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 .plate-nav input[type=date]{width:auto;background:var(--graphite-2);color:#fff;border-color:var(--graphite-3);color-scheme:dark;font-size:14px;}
 .plate-title{display:flex;align-items:center;gap:18px;font-family:var(--display);font-weight:800;font-size:clamp(30px,4.4vw,54px);line-height:1;margin:22px 0 4px;color:#fff;letter-spacing:.005em;}
@@ -137,7 +138,8 @@ button.pill{cursor:pointer;font-family:inherit;}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
 .spacer{flex:1;}
 /* sections: flat sheets with a graphite rule on top, not floating cards */
-.card{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--graphite-3);border-radius:0 0 var(--r) var(--r);padding:16px 20px 18px;margin-bottom:22px;}
+.card,.modal .box,.trow{color:var(--ink);color-scheme:light;}
+.card{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--red);border-radius:0 0 var(--r) var(--r);padding:16px 20px 18px;margin-bottom:22px;}
 .card h3{font-family:var(--display);font-size:24px;font-weight:700;color:var(--ink);margin-bottom:14px;display:flex;align-items:center;gap:10px;line-height:1.1;letter-spacing:.01em;}
 .card h3 .spacer{flex:1}
 .card h3 .btn{font-family:var(--ui);letter-spacing:0;}
@@ -146,8 +148,8 @@ button.pill{cursor:pointer;font-family:inherit;}
 .btn:hover{background:var(--surface2);border-color:var(--steel);}
 .btn.primary{background:var(--red);border-color:var(--red);color:#fff;}
 .btn.primary:hover{background:var(--red-dk);border-color:var(--red-dk);}
-.btn.dark{background:var(--chrome);border-color:var(--chrome);color:var(--graphite-1);}
-.btn.dark:hover{background:#fff;}
+.btn.dark{background:var(--graphite-1);border-color:var(--graphite-1);color:#fff;}
+.btn.dark:hover{background:var(--graphite-3);}
 .btn.sm{padding:5px 11px;font-size:13px;min-height:32px;}
 .btn.icon{padding:5px 10px;color:var(--ink-3);min-height:32px;background:transparent;}
 .btn.icon:hover{color:var(--red);border-color:var(--red);background:var(--red-bg);}
@@ -165,7 +167,7 @@ button.pill{cursor:pointer;font-family:inherit;}
 .thead,.trow{display:grid;grid-template-columns:30px minmax(130px,1.3fr) 56px 88px 88px 64px 96px 92px 140px 94px 96px 34px;gap:5px;align-items:center;}
 .thead{font-size:12.5px;font-weight:600;color:var(--ink-2);padding:8px 0;background:var(--sheet);border-top:1px solid var(--line);border-bottom:1px solid var(--line-2);}
 .trow{padding:8px 0;border-bottom:1px solid var(--surface2);}
-.trow:hover{background:rgba(255,255,255,.02);}
+.trow:hover{background:rgba(0,0,0,.025);}
 .trow .n{font-family:var(--display);font-size:17px;font-weight:700;color:var(--steel);text-align:center;}
 .trow .calc{font-family:var(--num);font-variant-numeric:tabular-nums;font-stretch:90%;font-size:15px;text-align:right;padding-right:4px;}
 .trow .calc.total{font-weight:700;font-size:16px;}
