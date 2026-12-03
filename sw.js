@@ -1,7 +1,7 @@
 // Sistema de Fechamento — offline support.
 // Pages are network-first (a new deploy shows up right away); other files are
 // cache-first and refreshed in the background. Firebase calls are never cached.
-const CACHE_NAME = 'fechamento-v2';
+const CACHE_NAME = 'fechamento-v3';
 const URLS = ['./', './index.html', './vendor/xlsx.full.min.js', './assets/planet-emblem.webp', './assets/planet-logo.webp', './icons/icon-192.png'];
 
 self.addEventListener('install', e => {
