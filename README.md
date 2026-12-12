@@ -28,7 +28,10 @@ Fechamento diário e relatório semanal da oficina. Substitui a planilha semanal
 | Total invoice | Qtd × (Labor + Peças) + Tax |
 | Custo das peças | Qtd × (custo do serviço (ex.: SOC $95 → $31) + Peças ÷ 1,40) |
 | Inspeções | qtd × $35, custo qtd × $12 (fora do total de invoices) |
-| Lucro da semana | Total invoices + Misc cash in − Custo peças − Tax − Payroll − Deduções |
+| Lucro bruto do dia | Total invoices − Custo peças (o tax não é descontado) |
+| Lucro da semana | Total invoices + Misc cash in − Custo peças − Tax lançado − Payroll − Deduções |
+
+O tax cobrado nos invoices não é descontado automaticamente: na aba **Semana**, o cartão **Sales tax** recebe as linhas de tax a pagar (como o payroll). O botão **Lançar $…** preenche com o tax cobrado na semana, e a opção "Pago do caixa" tira o valor da conferência do caixa.
 
 Todos os valores (tax, markup, preço e custo da inspeção, catálogo de serviços, contas in house e funcionários) podem ser alterados em **Ajustes**.
 
