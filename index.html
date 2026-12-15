@@ -361,7 +361,7 @@ pt:{appSub:'Fechamento diário',tabDay:'Dia',tabWeek:'Semana',tabHouse:'In House
  addHousePay:'+ Registrar pagamento',payType:'Forma',ledger:'Extrato',account:'Conta',charges:'Lançamentos',openBal:'Saldo inicial / lançamento manual',addCharge:'+ Lançamento manual',
  allTime:'Saldo total',noAcct:'(sem conta)',
  settings:'Configurações',taxRate:'Sales tax sobre peças (%)',markup:'Markup das peças (%) — custo = peças ÷ (1 + markup)',inspPrice:'Preço da inspeção',inspCostS:'Custo da inspeção',
- svcCatalog:'Catálogo de serviços (preço e custo)',price:'Preço',addSvc:'+ Serviço',accounts:'Contas in house',addAccount:'+ Conta',employees:'Funcionários (payroll)',addEmp:'+ Funcionário',
+ svcCatalog:'Catálogo de serviços (preço e custo)',price:'Preço',addSvc:'+ Serviço',accounts:'Contas in house',addAccount:'+ Conta',acctRenamed:'✓ {n} lançamento(s) atualizados para o novo nome',orphanNote:'Nomes antigos que ainda estão nos lançamentos. Escolha a conta certa e clique em Juntar para passar tudo para ela:',merge:'Juntar',mergeConfirm:'Passar todos os lançamentos de “{a}” para “{b}”?',employees:'Funcionários (payroll)',addEmp:'+ Funcionário',
  backup:'Backup e importação',exportJson:'Baixar backup (.json)',importJson:'Restaurar backup',importXls:'Importar planilha antiga (.xls)',
  db:'Banco de dados (sincronização)',dbUrl:'URL do Firebase Realtime Database',saveDb:'Salvar',
  imported:'Importado',confirmOverwrite:'Já existem lançamentos nestes dias. Substituir pelos da planilha?',
@@ -402,7 +402,7 @@ en:{appSub:'Daily Closing',tabDay:'Day',tabWeek:'Week',tabHouse:'House',tabSet:'
  addHousePay:'+ Record payment',payType:'Type',ledger:'Statement',account:'Account',charges:'Charges',openBal:'Opening balance / manual charge',addCharge:'+ Manual charge',
  allTime:'All-time balance',noAcct:'(no account)',
  settings:'Settings',taxRate:'Sales tax on parts (%)',markup:'Parts markup (%) — cost = parts ÷ (1 + markup)',inspPrice:'Inspection price',inspCostS:'Inspection cost',
- svcCatalog:'Service catalog (price & cost)',price:'Price',addSvc:'+ Service',accounts:'House accounts',addAccount:'+ Account',employees:'Employees (payroll)',addEmp:'+ Employee',
+ svcCatalog:'Service catalog (price & cost)',price:'Price',addSvc:'+ Service',accounts:'House accounts',addAccount:'+ Account',acctRenamed:'✓ {n} record(s) moved to the new name',orphanNote:'Old names still used in records. Pick the right account and click Merge to move everything to it:',merge:'Merge',mergeConfirm:'Move all records of “{a}” to “{b}”?',employees:'Employees (payroll)',addEmp:'+ Employee',
  backup:'Backup & import',exportJson:'Download backup (.json)',importJson:'Restore backup',importXls:'Import old spreadsheet (.xls)',
  db:'Database (sync)',dbUrl:'Firebase Realtime Database URL',saveDb:'Save',
  imported:'Imported',confirmOverwrite:'These days already have entries. Replace them with the spreadsheet?',
@@ -1196,6 +1196,7 @@ function renderSettings(){
       </div>
       <div class="card"><h3>${t('accounts')}<span class="spacer"></span><button class="btn sm" onclick="listAdd('accounts')">${t('addAccount')}</button></h3>
         ${s.accounts.map((a,i)=>`<div class="row" style="margin-bottom:6px;flex-wrap:nowrap"><input value="${esc(a)}" onchange="listSet('accounts',${i},this.value)"><button class="btn icon" onclick="listDel('accounts',${i})">✕</button></div>`).join('')}
+        ${(o => o.length ? `<div class="orphans"><p class="muted" style="margin:12px 0 6px">${t('orphanNote')}</p>${o.map((a,i)=>`<div class="row" style="margin-bottom:6px;flex-wrap:nowrap"><span style="flex:1;min-width:0;font-weight:600">${esc(a)}</span><span class="muted">→</span><select id="merge-${i}" style="width:auto;max-width:45%">${s.accounts.filter(Boolean).map(x=>`<option>${esc(x)}</option>`).join('')}</select><button class="btn sm" onclick="mergeAcct(${i})">${t('merge')}</button></div>`).join('')}</div>` : '')(orphanAccts())}
       </div>
       <div class="card"><h3>${t('employees')}<span class="spacer"></span><button class="btn sm" onclick="listAdd('employees')">${t('addEmp')}</button></h3>
         ${s.employees.map((a,i)=>`<div class="row" style="margin-bottom:6px;flex-wrap:nowrap"><input value="${esc(a)}" onchange="listSet('employees',${i},this.value)"><button class="btn icon" onclick="listDel('employees',${i})">✕</button></div>`).join('')}
@@ -1234,7 +1235,34 @@ function renderSettings(){
 function setMut(fn, soon){ const s = Object.assign({}, DB.settings, S()); fn(s); putSettings(s); soon ? renderSoon() : render(); }
 function setNum(f,v){ setMut(s => s[f] = num(v), true); }
 function listAdd(k){ setMut(s => s[k].push('')); }
-function listSet(k,i,v){ setMut(s => s[k][i] = v.trim().toUpperCase(), true); }
+function listSet(k,i,v){
+  v = v.trim().toUpperCase();
+  if (k !== 'accounts') return setMut(s => s[k][i] = v, true);
+  const old = S().accounts[i] || '';
+  setMut(s => { s.accounts[i] = v; s.accounts = s.accounts.filter((a,j) => j === i || !v || norm(a) !== norm(v)); });  // renaming onto an existing name merges them
+  if (old && v && norm(old) !== norm(v)) { const n = renameAcct(old, v); if (n) toast(t('acctRenamed').replace('{n}', n)); }
+}
+/* Point every record (tickets, house inspections, manual charges, payments) of one account to another name */
+function renameAcct(from, to){
+  const key = norm(from); let n = 0; if (!key) return 0;
+  Object.keys(DB.days).forEach(k => { const d = getDay(k); let ch = 0;
+    d.tickets.forEach(tk => { if (norm(tk.acct) === key) { tk.acct = to; ch++; } });
+    d.insp.house.forEach(h => { if (norm(h.acct) === key) { h.acct = to; ch++; } });
+    if (ch) { putDay(k, d); n += ch; } });
+  ['charges','payments'].forEach(b => Object.entries(DB.house[b]||{}).forEach(([id,x]) => { if (x && norm(x.acct) === key) { x.acct = to; queue('house/'+b+'/'+id); n++; } }));
+  render(); return n;
+}
+/* Names used in records that are no longer in the account list (left behind by an old rename) */
+function orphanAccts(){
+  const known = new Set(S().accounts.map(norm)), seen = new Map(), {charges, payments} = houseLedger();
+  [...charges, ...payments].forEach(x => { const key = norm(x.acct); if (key && !known.has(key) && !seen.has(key)) seen.set(key, x.acct); });
+  return [...seen.values()];
+}
+function mergeAcct(i){
+  const from = orphanAccts()[i], to = document.getElementById('merge-'+i).value; if (!from || !to) return;
+  if (!confirm(t('mergeConfirm').replace('{a}', from).replace('{b}', to))) return;
+  const n = renameAcct(from, to); toast(t('acctRenamed').replace('{n}', n));
+}
 function listDel(k,i){ if (!confirm(t('delConfirm'))) return; setMut(s => s[k].splice(i,1)); }
 function svcAdd(){ setMut(s => s.services.push({id:uid(), name:'', price:0, cost:0})); }
 function svcSet(i,f,v){ setMut(s => s.services[i][f] = v, true); }
