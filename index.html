@@ -171,20 +171,29 @@ button.pill{cursor:pointer;font-family:inherit;}
 .chip.warn{background:var(--warn-bg);color:var(--warn);}
 
 /* TICKETS — the day's repair orders */
-.thead,.trow{display:grid;grid-template-columns:28px minmax(110px,1.2fr) 48px 82px 82px 58px 92px 88px minmax(214px,1fr) 90px 92px 32px;gap:5px;align-items:center;}
-.thead{font-size:12.5px;font-weight:600;color:var(--ink-2);padding:8px 0;background:var(--sheet);border-top:1px solid var(--line);border-bottom:1px solid var(--line-2);}
-.trow{padding:8px 0;border-bottom:1px solid var(--surface2);}
-.trow:hover{background:rgba(0,0,0,.025);}
-.trow .n{font-family:var(--display);font-size:17px;font-weight:700;color:var(--steel);text-align:center;}
+.tscroll{overflow-x:auto;margin:0 -20px;padding:0 20px 6px;}
+/* like the spreadsheet: one column per ticket, the fields run down the rows */
+.tgrid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(11,auto);grid-template-columns:136px;grid-auto-columns:164px;width:max-content;min-width:100%;}
+.trow{display:contents;}
+.tl,.tc{padding:5px 7px;border-bottom:1px solid var(--surface2);min-height:42px;display:flex;flex-direction:column;justify-content:center;min-width:0;}
+.tl{position:sticky;left:0;z-index:2;background:var(--sheet);font-size:13px;font-weight:600;color:var(--ink-2);border-right:1px solid var(--line-2);}
+.tl.hd,.tc.hd{min-height:36px;border-bottom:1px solid var(--line-2);}
+.tc{border-right:1px solid var(--surface2);}
+.tc.hd{flex-direction:row;align-items:center;justify-content:space-between;background:var(--sheet);border-top:3px solid var(--red);}
+.tl.hd{border-top:3px solid transparent;}
+.tc.total,.tl.total{background:rgba(0,0,0,.035);}
+.trow .n{font-family:var(--display);font-size:18px;font-weight:800;color:var(--ink);}
+.trow .n small{font-family:var(--ui);font-size:12px;font-weight:600;color:var(--ink-3);margin-right:3px;}
 .trow .calc{font-family:var(--num);font-variant-numeric:tabular-nums;font-stretch:90%;font-size:15px;text-align:right;padding-right:4px;}
-.trow .calc.total{font-weight:700;font-size:16px;}
-.trow .lbl{display:none;}
-.tscroll{overflow-x:auto;margin:0 -20px;padding:0 20px;}
-.tscroll-inner{min-width:1075px;}
+.trow .calc.total{font-weight:700;font-size:16.5px;}
 .trow .qx{display:block;font-size:11.5px;color:var(--ink-3);text-align:right;padding-right:4px;font-family:var(--num);white-space:nowrap;}
 .trow .c-qty input{text-align:center;}
+.trow .c-unpaid{align-items:flex-end;}
+.trow .none{color:var(--ink-3);text-align:center;}
+.tadd{grid-row:1 / -1;margin:0 0 0 8px;display:flex;align-items:center;justify-content:center;border:2px dashed var(--line-2);border-radius:var(--r);background:none;color:var(--ink-2);font-weight:600;font-size:14px;cursor:pointer;min-height:200px;width:120px;}
+.tadd:hover{border-color:var(--red);color:var(--red);}
 .cloud-st{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
-.split-sum{display:block;width:100%;margin-top:4px;text-align:left;font-family:var(--num);font-stretch:90%;font-size:12.5px;line-height:1.35;color:var(--ink-2);background:var(--sheet);border:1px dashed var(--line-2);border-radius:var(--r);padding:4px 7px;cursor:pointer;}
+.split-sum{display:block;width:100%;margin-top:3px;text-align:left;font-family:var(--num);font-stretch:90%;font-size:12.5px;line-height:1.35;color:var(--ink-2);background:var(--sheet);border:1px dashed var(--line-2);border-radius:var(--r);padding:4px 7px;cursor:pointer;}
 .split-sum:hover{border-color:var(--red);color:var(--ink);}
 .split-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 12px;}
 .split-info{display:flex;justify-content:space-between;gap:10px;margin-top:14px;padding:9px 12px;background:var(--sheet);border-left:3px solid var(--graphite-1);font-family:var(--num);font-size:14px;}
@@ -193,26 +202,15 @@ button.pill{cursor:pointer;font-family:inherit;}
 .cost-wrap input{padding-right:20px;}
 .cost-wrap input.auto{padding-right:9px;}
 .cost-wrap .reset{position:absolute;right:3px;top:50%;transform:translateY(-50%);border:none;background:none;color:var(--ink-3);font-size:13px;padding:2px 4px;}
-.pay-line{display:flex;gap:4px;}
-.pay-line select{min-width:0;}
-.c-pay.has-acct .pay-line select:first-child{flex:0 0 96px;}
-.c-pay.has-acct .pay-line select+select{flex:1;}
 .c-unpaid .chip{font-family:var(--num);font-size:14px;font-variant-numeric:tabular-nums;padding:3px 9px;}
 /* "$" inside every money field */
 input.money{padding-left:22px;background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='16'%3E%3Ctext x='0' y='12.5' font-family='Arial,sans-serif' font-size='13' fill='%23878D94'%3E%24%3C/text%3E%3C/svg%3E") no-repeat 9px 50%;}
 input.money.bad{background-color:var(--red-bg);}
 .empty{padding:22px 0 8px;color:var(--ink-2);}
 @media(max-width:820px){
-  .tscroll{margin:0;padding:0;}
-  .tscroll-inner{min-width:0;}
-  .thead{display:none;}
-  .trow{grid-template-columns:repeat(4,1fr);gap:8px;padding:12px;border:1px solid var(--line);border-left:3px solid var(--red);border-radius:0 var(--r) var(--r) 0;margin-bottom:10px;background:var(--surface);}
-  .trow:hover{background:var(--surface);}
-  .trow .lbl{display:block;font-size:12px;font-weight:600;color:var(--ink-3);margin-bottom:2px;}
-  .trow>.n{grid-column:1 / 4;grid-row:1;text-align:left;font-size:20px;color:var(--ink);}
-  .trow>.del{grid-column:4;grid-row:1;justify-self:end;}
-  .trow>.c-inv{grid-column:span 3;} .trow .qx{text-align:left;} .trow>.c-cost,.trow>.c-pay,.trow>.c-paid,.trow>.c-unpaid{grid-column:span 2;} .trow>.c-pay.has-acct{grid-column:1 / -1;order:1;} .trow>.c-paid,.trow>.c-unpaid,.trow>.split-x{order:2;}
-  .trow .calc{text-align:left;}
+  .tscroll{margin:0 -14px;padding:0 14px 6px;}
+  .tgrid{grid-template-columns:104px;grid-auto-columns:148px;}
+  .tl{font-size:12px;padding:5px 6px;}
 }
 
 /* TABLES */
@@ -842,20 +840,19 @@ function renderTicket(tk, i){
   const isHouse = tk.pay==='house' || (tk.pay==='split' && num(tk.split.house));
   const paidAuto = String(tk.paidAmt ?? '').trim() === '';
   return `<div class="trow" data-i="${i}">
-    <div class="n">${i+1}</div>
-    <div class="c-inv"><span class="lbl">${t('invSvc')}</span><input list="svc-list" value="${esc(ticketLabel(tk))}" placeholder="${t('invSvcPh')}" autocomplete="off" onchange="tkLabel(${i},this.value)"></div>
-    <div class="c-qty"><span class="lbl">${t('qty')}</span><input class="num ${bad(tk.qty)}" inputmode="decimal" value="${esc(tk.qty)}" placeholder="1" onfocus="this.select()" oninput="tkInput(${i},'qty',this)"></div>
-    <div><span class="lbl">${t('labor')}</span>${F('labor','0.00')}</div>
-    <div><span class="lbl">${t('parts')}</span>${F('parts','0.00')}</div>
-    <div><span class="lbl">${t('tax')}</span><div class="calc" data-f="tax">${money(c.tax)}</div></div>
-    <div class="c-total"><span class="lbl">${t('total')}</span><div class="calc total" data-f="total">${money(c.total)}</div><span class="qx" data-f="qx">${qtyHint(c)}</span></div>
-    <div class="c-cost"><span class="lbl">${t('cost')}</span><div class="cost-wrap"><input class="num money ${tk.costManual?'':'auto'} ${bad(tk.cost)}" inputmode="decimal" data-f="cost" value="${tk.costManual?esc(tk.cost):c.cost.toFixed(2)}" oninput="tkInput(${i},'cost',this)" title="${tk.costManual?'':'auto'}">${tk.costManual?`<button class="reset" title="auto" onclick="tkCostAuto(${i})">↺</button>`:''}</div></div>
-    <div class="c-pay ${isHouse?'has-acct':''}"><span class="lbl">${t('pay')}</span><div class="pay-line"><select onchange="tkPay(${i},this.value)">${payOptions(tk.pay)}</select>${isHouse?`<select onchange="tkSet(${i},'acct',this.value)" aria-label="${t('acct')}">${acctOptions(tk.acct)}</select>`:''}</div>${tk.pay==='split'?`<button class="split-sum" data-f="splitsum" onclick="splitOpen(${i})">${splitSummary(tk)}</button>`:''}</div>
-    <div class="c-paid"><span class="lbl">${t('paidCol')}</span>${tk.pay==='split'
-      ? `<div class="calc" data-f="paidsum">${money(c.paid)}</div>`
+    <div class="tc hd"><span class="n"><small>#</small>${i+1}</span><button class="btn icon" onclick="tkDel(${i})" title="Delete">✕</button></div>
+    <div class="tc c-inv"><input list="svc-list" value="${esc(ticketLabel(tk))}" placeholder="${t('invSvcPh')}" autocomplete="off" title="${esc(ticketLabel(tk))}" onchange="tkLabel(${i},this.value)"></div>
+    <div class="tc c-qty"><input class="num ${bad(tk.qty)}" inputmode="decimal" value="${esc(tk.qty)}" placeholder="1" onfocus="this.select()" oninput="tkInput(${i},'qty',this)"></div>
+    <div class="tc">${F('labor','0.00')}</div>
+    <div class="tc">${F('parts','0.00')}</div>
+    <div class="tc"><div class="calc" data-f="tax">${money(c.tax)}</div></div>
+    <div class="tc total"><div class="calc total" data-f="total">${money(c.total)}</div><span class="qx" data-f="qx">${qtyHint(c)}</span></div>
+    <div class="tc c-cost"><div class="cost-wrap"><input class="num money ${tk.costManual?'':'auto'} ${bad(tk.cost)}" inputmode="decimal" data-f="cost" value="${tk.costManual?esc(tk.cost):c.cost.toFixed(2)}" oninput="tkInput(${i},'cost',this)" title="${tk.costManual?'':'auto'}">${tk.costManual?`<button class="reset" title="auto" onclick="tkCostAuto(${i})">↺</button>`:''}</div></div>
+    <div class="tc c-pay"><select onchange="tkPay(${i},this.value)">${payOptions(tk.pay)}</select>${isHouse?`<select style="margin-top:4px" onchange="tkSet(${i},'acct',this.value)" aria-label="${t('acct')}">${acctOptions(tk.acct)}</select>`:''}</div>
+    <div class="tc c-paid">${tk.pay==='split'
+      ? `<div class="calc" data-f="paidsum">${money(c.paid)}</div><button class="split-sum" data-f="splitsum" onclick="splitOpen(${i})">${splitSummary(tk)}</button>`
       : `<input class="num money ${paidAuto?'auto':''} ${bad(tk.paidAmt)}" inputmode="decimal" data-f="paid" value="${paidAuto?c.total.toFixed(2):esc(tk.paidAmt)}" oninput="tkInput(${i},'paidAmt',this)">`}</div>
-    <div class="c-unpaid"><span class="lbl">${t('unpaidCol')}</span><div data-f="unpaid">${unpaidChip(c)}</div></div>
-    <div class="del"><button class="btn icon" onclick="tkDel(${i})" title="Delete">✕</button></div>
+    <div class="tc c-unpaid"><div data-f="unpaid">${unpaidChip(c)}</div></div>
   </div>`;
 }
 function renderDay(){
@@ -880,9 +877,10 @@ function renderDay(){
     ]})}
   <div class="card">
     <h3>${t('tickets')}<span class="spacer"></span><button class="btn primary sm" onclick="tkAdd(3)" title="${t('add3title')}">${t('add3')}</button><button class="btn primary sm" onclick="tkAdd(1)">${t('addTicket')}</button></h3>
-    ${d.tickets.length ? `<div class="tscroll"><div class="tscroll-inner">
-      <div class="thead"><div>#</div><div>${t('invSvc')}</div><div style="text-align:center">${t('qty')}</div><div class="right">${t('labor')}</div><div class="right">${t('parts')}</div><div class="right">${t('tax')}</div><div class="right">${t('total')}</div><div class="right">${t('cost')}</div><div>${t('pay')}</div><div class="right">${t('paidCol')}</div><div>${t('unpaidCol')}</div><div></div></div>
+    ${d.tickets.length ? `<div class="tscroll"><div class="tgrid">
+      ${['#',t('invSvc'),t('qty'),t('labor'),t('parts'),t('tax'),t('total'),t('cost'),t('pay'),t('paidCol'),t('unpaidCol')].map((l,j)=>`<div class="tl ${j===0?'hd':''} ${j===6?'total':''}">${l}</div>`).join('')}
       ${d.tickets.map(renderTicket).join('')}
+      <button class="tadd" onclick="tkAdd(1)">${t('addTicket')}</button>
     </div></div>` : `<div class="empty">${t('noTickets')}</div>`}
     ${svcDatalist()}
   </div>
@@ -936,7 +934,7 @@ function refreshDayTotals(){
 }
 function setDay(k){ CUR = k; render(); }
 function tkAdd(n){ const d = getDay(CUR); for (let i=0;i<n;i++) d.tickets.push(normTicket({id:uid()})); putDay(CUR,d); render();
-  setTimeout(()=>{ const rows = document.querySelectorAll('.trow'); const r = rows[rows.length-n]; r && r.querySelector('input')?.focus(); }, 30); }
+  setTimeout(()=>{ const rows = document.querySelectorAll('.trow'); const r = rows[rows.length-n]; const f = r && r.querySelector('input'); if (f) { f.focus(); f.scrollIntoView({block:'nearest', inline:'nearest'}); } }, 30); }
 function tkDel(i){ const d = getDay(CUR); const tk = d.tickets[i]; const c = calcTicket(tk);
   if ((c.total || tk.inv || tk.svc) && !confirm(t('delConfirm'))) return; d.tickets.splice(i,1); putDay(CUR,d); render(); }
 function tkInput(i,f,el){
