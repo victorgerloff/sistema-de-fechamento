@@ -270,6 +270,14 @@ input[type=checkbox]{accent-color:var(--red);width:16px;height:16px;min-height:0
 .rep .day-blk{margin-top:8px;}
 .rep table.tk{table-layout:fixed;}
 .rep table.tk td{overflow-wrap:anywhere;}
+.rep table.tkv{margin-bottom:6px;break-inside:avoid;}
+.rep table.tkv td,.rep table.tkv th{border:1px solid #d6d8db;padding:3px 5px;}
+.rep table.tkv th{text-align:right;background:#EFF0F2;color:#000;font-size:10px;font-weight:700;border-top:2px solid #C8102E;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+.rep table.tkv td.lb{font-weight:600;color:#333;background:#F6F7F8;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+.rep table.tkv td.tx{text-align:center;font-size:9.5px;}
+.rep table.tkv tr.tot td{border-top:1.5px solid #000;}
+.rep table.tkv .sum{background:#EFF0F2;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+.rep table.tkv tr td.pad,.rep table.tkv tr th.pad{border:none;background:none;}
 .rep h3.rep-day{font-size:11.5px;font-weight:700;margin:0 0 2px;padding:3px 7px;background:#EFF0F2;border-left:3px solid #C8102E;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-after:avoid;}
 .rep h3.rep-day span{font-weight:500;color:#555;}
 .rep.land .kp{grid-template-columns:repeat(8,1fr);}
@@ -1318,11 +1326,34 @@ function houseTableHTML(hw){
     ${hw.map(r=>`<tr><td>${esc(r.name||t('noAcct'))}</td><td class="v">${money(r.thisWeek)}</td><td class="v">${money(r.pastDue)}</td><td class="v">${money(r.totalDue)}</td><td class="v">${money(r.paid)}</td><td>${r.weekPays.map(p=>esc(fmtDate(p.date,{month:'2-digit',day:'2-digit'}))+' '+t(p.type)).join(', ')}</td><td class="v">${money(r.outstanding)}</td></tr>`).join('')}
     <tr class="tot"><td>${t('total')}</td><td class="v">${money(T.thisWeek||0)}</td><td class="v">${money(T.pastDue||0)}</td><td class="v">${money(T.totalDue||0)}</td><td class="v">${money(T.paid||0)}</td><td></td><td class="v">${money(T.outstanding||0)}</td></tr></table>`;
 }
+/* Same layout as the Day screen and the Garage sheet: one column per ticket, fields down the rows.
+   Wide days are split into several blocks so each fits the page; the day total is the last column. */
 function ticketsTableHTML(list){
-  const T = list.reduce((a,{c}) => { ['labor','parts','tax','total','cost','unpaid'].forEach(f => a[f] += c[f]); return a; }, {labor:0,parts:0,tax:0,total:0,cost:0,unpaid:0});
-  return `<table class="tk"><colgroup>${[19,5,9,9,7,10,9,24,8].map(w=>`<col style="width:${w}%">`).join('')}</colgroup><tr><th>${t('invSvc')}</th><th class="v">${t('qty')}</th><th class="v">${t('labor')}</th><th class="v">${t('parts')}</th><th class="v">${t('tax')}</th><th class="v">${t('total')}</th><th class="v">${t('cost')}</th><th>${t('pay')}</th><th class="v">${t('unpaidCol')}</th></tr>
-    ${list.map(({tk,c})=>`<tr><td>${esc(ticketLabel(tk))}</td><td class="v">${r2(c.q)}</td><td class="v">${money(c.labor)}</td><td class="v">${money(c.parts)}</td><td class="v">${money(c.tax)}</td><td class="v">${money(c.total)}</td><td class="v">${money(c.cost)}</td><td>${payLabel(tk,c)}</td><td class="v">${Math.abs(c.unpaid)>0.0099?money(c.unpaid):'✓'}</td></tr>`).join('') || `<tr><td colspan="9">${t('noData')}</td></tr>`}
-    ${list.length ? `<tr class="tot"><td>${t('daySub')} · ${list.length} tickets</td><td></td><td class="v">${money(T.labor)}</td><td class="v">${money(T.parts)}</td><td class="v">${money(T.tax)}</td><td class="v">${money(T.total)}</td><td class="v">${money(T.cost)}</td><td></td><td class="v">${Math.abs(T.unpaid)>0.0099?money(T.unpaid):''}</td></tr>` : ''}</table>`;
+  if (!list.length) return `<p>${t('noData')}</p>`;
+  const T = list.reduce((a,{c}) => { ['labor','parts','tax','total','cost','paid','unpaid'].forEach(f => a[f] += c[f]); return a; }, {labor:0,parts:0,tax:0,total:0,cost:0,paid:0,unpaid:0});
+  const per = ORIENT === 'landscape' ? 10 : 6, blocks = [];
+  for (let i = 0; i < list.length; i += per) blocks.push(list.slice(i, i + per).map((x, j) => ({...x, n: i + j + 1})));
+  const M = v => money(v), U = c => Math.abs(c.unpaid) > 0.0099 ? money(c.unpaid) : '✓';
+  const rows = [
+    [t('invSvc'),  x => esc(ticketLabel(x.tk)) || '—', '', 'txt'],
+    [t('qty'),     x => r2(x.c.q), ''],
+    [t('labor'),   x => M(x.c.labor), M(T.labor)],
+    [t('parts'),   x => M(x.c.parts), M(T.parts)],
+    [t('tax'),     x => M(x.c.tax), M(T.tax)],
+    [t('total'),   x => M(x.c.total), M(T.total), 'tot'],
+    [t('cost'),    x => M(x.c.cost), M(T.cost)],
+    [t('pay'),     x => payLabel(x.tk, x.c), '', 'txt'],
+    [t('paidCol'), x => M(x.c.paid), M(T.paid)],
+    [t('unpaidCol'), x => U(x.c), Math.abs(T.unpaid) > 0.0099 ? M(T.unpaid) : '✓']
+  ];
+  return blocks.map((bl, bi) => {
+    const last = bi === blocks.length - 1, cols = per + (last ? 1 : 0);
+    const pad = '<td class="pad"></td>'.repeat(per - bl.length);
+    return `<table class="tk tkv"><colgroup><col style="width:${ORIENT==='landscape'?10:14}%">${'<col>'.repeat(cols)}</colgroup>
+      <tr><th></th>${bl.map(x => `<th class="v">#${x.n}</th>`).join('')}${last ? `<th class="v sum">${t('daySub')}<br>${list.length} tickets</th>` : ''}${pad.replace(/td/g,'th')}</tr>
+      ${rows.map(([l, f, tot, cls = '']) => `<tr class="${cls === 'tot' ? 'tot' : ''}"><td class="lb">${l}</td>${bl.map(x => `<td class="${cls === 'txt' ? 'tx' : 'v'}">${f(x)}</td>`).join('')}${last ? `<td class="v sum">${tot}</td>` : ''}${pad}</tr>`).join('')}
+    </table>`;
+  }).join('');
 }
 function ticketsByDayHTML(ws){
   return weekDays(ws).map(k => {
