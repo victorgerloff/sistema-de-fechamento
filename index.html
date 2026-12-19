@@ -69,6 +69,14 @@ input.bad{background:var(--red-bg);border-color:var(--red);}
 button.pill{cursor:pointer;font-family:inherit;}
 .pill[hidden]{display:none;}
 #logout-btn:hover{border-color:var(--red);color:#fff;}
+.search-in{width:100%;margin:4px 0 10px;font-size:16px;}
+.search-res{max-height:60vh;overflow:auto;}
+.modal .box:has(.search-res),.modal .box:has(.ledger-wrap){max-width:740px;}
+.search-res table,.ledger-wrap table{width:100%;}
+.ledger-wrap{max-height:58vh;overflow:auto;}
+tr.hit-row{cursor:pointer;} tr.hit-row:hover td{background:var(--field);}
+td.act{width:36px;text-align:right;}
+.trow.hit .tc{background:#FFF1BF !important;transition:background .3s;}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--steel);flex-shrink:0;}
 .dot.on{background:#3DDC84;} .dot.off{background:var(--red-hi);}
 
@@ -91,7 +99,7 @@ button.pill{cursor:pointer;font-family:inherit;}
   .wrap{margin-left:0;padding:16px 16px calc(96px + env(safe-area-inset-bottom,0));}
 }
 @media(max-width:560px){
-  #sync-txt{display:none;} .pill{padding:8px 10px;} #logout-btn span{display:none;}
+  #sync-txt{display:none;} .pill{padding:8px 10px;} #logout-btn span,#search-btn span{display:none;}
 }
 
 /* PLATE — the header band of every tab */
@@ -301,6 +309,7 @@ input[type=checkbox]{accent-color:var(--red);width:16px;height:16px;min-height:0
     </a>
     <nav class="tabs" id="tabs"></nav>
     <div class="top-actions">
+      <button class="pill" id="search-btn" onclick="searchOpen()"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span data-t="search">Buscar</span></button>
       <button class="pill" onclick="toggleLang()" id="lang-btn">EN</button>
       <button class="pill" id="sync-pill" onclick="cloudPill()"><span class="dot" id="sync-dot"></span><span id="sync-txt"></span></button>
       <button class="pill" id="logout-btn" onclick="logout()" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4M6 12h10"/></svg><span data-t="logout">Sair</span></button>
@@ -341,7 +350,7 @@ input[type=checkbox]{accent-color:var(--red);width:16px;height:16px;min-height:0
 const L = {
 pt:{appSub:'Fechamento diário',tabDay:'Dia',tabWeek:'Semana',tabHouse:'In House',tabSet:'Ajustes',
  synced:'Sincronizado',offline:'Sem conexão',local:'Só neste aparelho',saving:'Salvando…',login:'Entrar na nuvem',denied:'Sem permissão',
- loginTitle:'Entrar — acesso do administrador',loginHint:'Entre com o email e a senha do administrador para ver e lançar os dados de qualquer aparelho.',password:'Senha',loginBtn:'Entrar',useOffline:'Agora não',loginBad:'Email ou senha incorretos.',logout:'Sair',logoutConfirm:'Sair da nuvem neste aparelho? Os dados continuam salvos na nuvem.',loggedAs:'Conectado como',notLogged:'Não conectado',
+ loginTitle:'Entrar — acesso do administrador',loginHint:'Entre com o email e a senha do administrador para ver e lançar os dados de qualquer aparelho.',password:'Senha',loginBtn:'Entrar',useOffline:'Agora não',loginBad:'Email ou senha incorretos.',logout:'Sair',search:'Buscar',searchPh:'Invoice, serviço, descrição, conta ou valor…',searchHint:'Procura em todos os dias: tickets/invoices, lançamentos do caixa, charges e pagamentos in house. Pode digitar o número da invoice, o serviço, a descrição ou o valor (ex.: 1583.30).',results:'resultado(s)',noResults:'Nada encontrado.',ticket:'Ticket',delPay:'Apagar pagamento',delCharge:'Apagar charge',openDay:'Abrir o dia deste ticket',delConfirmX:'Apagar este lançamento ({x})?',ledgerNote:'✕ apaga um pagamento ou charge manual. → abre o dia do ticket: para tirar um charge que veio de um ticket, mude o pagamento ou apague o ticket lá.',logoutConfirm:'Sair da nuvem neste aparelho? Os dados continuam salvos na nuvem.',loggedAs:'Conectado como',notLogged:'Não conectado',
  cloudTitle:'Nuvem (acesso de outro aparelho)',cloudHint:'Cole a Web API Key e a URL do Realtime Database do seu projeto Firebase. Depois abra o link abaixo no outro aparelho e entre com o mesmo email e senha.',apiKey:'Web API Key',shareLink:'Link para abrir em outro aparelho',copy:'Copiar',copied:'Link copiado',cloudLinkConfirm:'Usar a nuvem deste link neste aparelho?',cloudLegacy:'Sem API Key: o banco fica aberto, sem login. Use a API Key para proteger com senha.',
  today:'Hoje',tickets:'Tickets / Invoices do dia',addTicket:'+ Adicionar ticket',add3:'+3',add3title:'Adicionar 3 tickets',paidCol:'Valor pago',unpaidCol:'Unpaid balance',paidOk:'Pago ✓',overpaid:'Pago a mais',
  inv:'Invoice #',svc:'Serviço',invSvc:'Invoice / Serviço',invSvcPh:'Nº do invoice ou serviço (ex.: 3230 ou SOC)',labor:'Labor',parts:'Peças',misc:'Misc s/ tax',tax:'Tax',total:'Total',cost:'Custo peças',pay:'Pagamento',paid:'Pago',acct:'Conta in house',
@@ -382,7 +391,7 @@ pt:{appSub:'Fechamento diário',tabDay:'Dia',tabWeek:'Semana',tabHouse:'In House
  viewWeek:'Ver semana',ok:'OK',cancel:'Cancelar',close:'Fechar',ref:'Ref',note:'Obs.',grossShort:'Lucro bruto',thisWeekBtn:'Esta semana',accountsOwing:'contas com saldo',accountOwing:'conta com saldo',settingsSub:'Regras de cálculo, catálogo de serviços, contas in house e backup.',calcRules:'Regras de cálculo',costShort:'custo'},
 en:{appSub:'Daily Closing',tabDay:'Day',tabWeek:'Week',tabHouse:'House',tabSet:'Settings',
  synced:'Synced',offline:'Offline',local:'This device only',saving:'Saving…',login:'Sign in to cloud',denied:'No permission',
- loginTitle:'Sign in — admin access',loginHint:'Sign in with the admin email and password to see and enter data from any device.',password:'Password',loginBtn:'Sign in',useOffline:'Not now',loginBad:'Wrong email or password.',logout:'Sign out',logoutConfirm:'Sign out of the cloud on this device? Data stays saved in the cloud.',loggedAs:'Signed in as',notLogged:'Not signed in',
+ loginTitle:'Sign in — admin access',loginHint:'Sign in with the admin email and password to see and enter data from any device.',password:'Password',loginBtn:'Sign in',useOffline:'Not now',loginBad:'Wrong email or password.',logout:'Sign out',search:'Search',searchPh:'Invoice, service, description, account or amount…',searchHint:'Searches every day: tickets/invoices, cash entries, house charges and payments. Type the invoice number, service, description or amount (e.g. 1583.30).',results:'result(s)',noResults:'Nothing found.',ticket:'Ticket',delPay:'Delete payment',delCharge:'Delete charge',openDay:'Open this ticket\'s day',delConfirmX:'Delete this entry ({x})?',ledgerNote:'✕ deletes a payment or manual charge. → opens the ticket\'s day: to remove a charge that came from a ticket, change its payment or delete the ticket there.',logoutConfirm:'Sign out of the cloud on this device? Data stays saved in the cloud.',loggedAs:'Signed in as',notLogged:'Not signed in',
  cloudTitle:'Cloud (access from another device)',cloudHint:'Paste the Web API Key and the Realtime Database URL of your Firebase project. Then open the link below on the other device and sign in with the same email and password.',apiKey:'Web API Key',shareLink:'Link to open on another device',copy:'Copy',copied:'Link copied',cloudLinkConfirm:'Use the cloud from this link on this device?',cloudLegacy:'No API Key: the database is open, with no sign-in. Add the API Key to protect it with a password.',
  today:'Today',tickets:"Today's tickets / invoices",addTicket:'+ Add ticket',add3:'+3',add3title:'Add 3 tickets',paidCol:'Amount paid',unpaidCol:'Unpaid balance',paidOk:'Paid ✓',overpaid:'Overpaid',
  inv:'Invoice #',svc:'Service',invSvc:'Invoice / Service',invSvcPh:'Invoice # or service (e.g. 3230 or SOC)',labor:'Labor',parts:'Parts',misc:'Misc no tax',tax:'Tax',total:'Total',cost:'Part cost',pay:'Payment',paid:'Paid',acct:'House account',
@@ -563,14 +572,14 @@ function calcDay(k){
     if (String(tk.inv).trim()) o.invoices++;
     const key = String(tk.svc).trim().toUpperCase() || (String(tk.inv).trim() ? 'INVOICE' : '');
     if (key) { o.svc[key] = o.svc[key] || {n:0, rev:0, cost:0}; o.svc[key].n += c.q; o.svc[key].rev += c.total; o.svc[key].cost += c.cost; }
-    if (c.p.house > 0) o.house.push({date:k, acct: tk.acct || '', inv: tk.inv || tk.svc || '', amount: c.p.house, src:'ticket'});
+    if (c.p.house > 0) o.house.push({date:k, acct: tk.acct || '', inv: tk.inv || tk.svc || '', amount: c.p.house, src:'ticket', tid: tk.id});
   });
   const ip = num(s.inspPrice), ic = num(s.inspCost);
   const hn = d.insp.house.reduce((a,h)=>a+num(h.n),0);
   o.inspN = d.insp.cash + d.insp.credit + d.insp.check + hn;
   o.inspAmt = o.inspN * ip; o.inspCost = o.inspN * ic;
   o.p.cash += d.insp.cash*ip; o.p.credit += d.insp.credit*ip; o.p.check += d.insp.check*ip; o.p.house += hn*ip;
-  d.insp.house.forEach(h => { if (num(h.n)) o.house.push({date:k, acct:h.acct||'', inv:t('insp')+' ×'+num(h.n), amount:num(h.n)*ip, src:'insp'}); });
+  d.insp.house.forEach(h => { if (num(h.n)) o.house.push({date:k, acct:h.acct||'', inv:t('insp')+' ×'+num(h.n), amount:num(h.n)*ip, src:'insp', tid:'insp'}); });
   d.moves.forEach(m => { if (o.mv[m.type] !== undefined) o.mv[m.type] += num(m.amount); });
   Object.values(DB.house.payments||{}).forEach(p => { if (p && p.date === k && p.type === 'cash') o.collections += num(p.amount); });
   o.paidTotal = o.p.cash + o.p.credit + o.p.check + o.p.house;
@@ -1177,16 +1186,84 @@ function hcSave(){
   queue('house/charges/'+id); closeModal(); render();
 }
 function hcDel(id){ if (!confirm(t('delConfirm'))) return; delete DB.house.charges[id]; queue('house/charges/'+id); render(); }
-function ledgerOpen(acct){
+/* Statement of one account. Payments and manual charges can be removed here; charges that come from a
+   ticket or a house inspection are changed on that day, so their button opens the day. */
+let LEDGER_ACCT = null;
+function ledgerOpen(acct, q=''){
+  LEDGER_ACCT = acct;
   const {charges, payments} = houseLedger(), key = norm(acct) || '_';
-  const items = [...charges.filter(c=>(norm(c.acct)||'_')===key).map(c=>({d:c.date, desc:c.inv, ch:c.amount, py:0})),
-                 ...payments.filter(p=>(norm(p.acct)||'_')===key).map(p=>({d:p.date, desc:t(p.type)+(p.note?' · '+p.note:''), ch:0, py:p.amount}))].sort((a,b)=>a.d.localeCompare(b.d));
+  const items = [...charges.filter(c=>(norm(c.acct)||'_')===key).map(c=>({d:c.date, desc:c.inv, ch:c.amount, py:0, src:c.src, id:c.id, tid:c.tid})),
+                 ...payments.filter(p=>(norm(p.acct)||'_')===key).map(p=>({d:p.date, desc:t(p.type)+(p.note?' · '+p.note:''), ch:0, py:p.amount, src:'pay', id:p.id}))]
+                 .sort((a,b)=>a.d.localeCompare(b.d) || (b.ch - a.ch));
   let bal = 0;
-  modal(`<h2>${t('ledger')} — ${esc(acct||t('noAcct'))}</h2><table class="t">
-    <tr><th>${t('date')}</th><th>${t('desc')}</th><th class="v">${t('charges')}</th><th class="v">${t('paid')}</th><th class="v">Saldo</th></tr>
-    ${items.map(i=>{ bal += i.ch - i.py; return `<tr><td>${esc(fmtShort(i.d))}</td><td>${esc(i.desc)}</td><td class="v">${i.ch?money(i.ch):''}</td><td class="v">${i.py?money(i.py):''}</td><td class="v">${money(bal)}</td></tr>`; }).join('') || `<tr><td colspan="5" class="muted">${t('noData')}</td></tr>`}
-    <tr class="tot"><td colspan="4">${t('allTime')}</td><td class="v">${money(bal)}</td></tr></table>
-    <div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn" onclick="closeModal()">${t('close')}</button></div>`);
+  const act = i => i.src === 'pay' ? `<button class="btn icon" title="${t('delPay')}" onclick="ledgerDel('pay','${i.id}')">✕</button>`
+                 : i.src === 'manual' ? `<button class="btn icon" title="${t('delCharge')}" onclick="ledgerDel('charge','${i.id}')">✕</button>`
+                 : `<button class="btn icon" title="${t('openDay')}" onclick="openTicket('${i.d}','${i.tid||''}')">→</button>`;
+  const rows = items.map(i => { bal += i.ch - i.py; return {...i, bal}; });
+  const shown = rows.filter(i => matchQ(q, [i.desc, fmtShort(i.d), i.d], [i.ch, i.py, i.bal]));
+  modal(`<h2>${t('ledger')} — ${esc(acct||t('noAcct'))}</h2>
+    <input id="ledger-q" class="search-in" type="search" placeholder="${t('searchPh')}" value="${esc(q)}" oninput="ledgerFilter(this.value)" autocomplete="off">
+    <div class="ledger-wrap"><table class="t">
+    <tr><th>${t('date')}</th><th>${t('desc')}</th><th class="v">${t('charges')}</th><th class="v">${t('paid')}</th><th class="v">Saldo</th><th></th></tr>
+    ${shown.map(i=>`<tr><td>${esc(fmtShort(i.d))}</td><td>${esc(i.desc)}</td><td class="v">${i.ch?money(i.ch):''}</td><td class="v">${i.py?money(i.py):''}</td><td class="v">${money(i.bal)}</td><td class="act">${act(i)}</td></tr>`).join('') || `<tr><td colspan="6" class="muted">${t('noData')}</td></tr>`}
+    <tr class="tot"><td colspan="4">${t('allTime')}</td><td class="v">${money(bal)}</td><td></td></tr></table></div>
+    <p class="muted" style="margin-top:8px">${t('ledgerNote')}</p>
+    <div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn" onclick="closeModal()">${t('close')}</button></div>`);
+}
+function ledgerFilter(q){ ledgerOpen(LEDGER_ACCT, q); const el = document.getElementById('ledger-q'); if (el) { el.focus(); el.setSelectionRange(q.length, q.length); } }
+function ledgerDel(kind, id){
+  const box = kind === 'pay' ? DB.house.payments : DB.house.charges, x = box[id]; if (!x) return;
+  if (!confirm(t('delConfirmX').replace('{x}', `${fmtShort(x.date)} · ${money(num(x.amount))}`))) return;
+  delete box[id]; queue('house/'+(kind === 'pay' ? 'payments' : 'charges')+'/'+id); render();
+  ledgerOpen(LEDGER_ACCT, (document.getElementById('ledger-q')||{}).value || ''); toast('✓');
+}
+
+/* ----- SEARCH (every day, every account) ----- */
+/* Text matches anywhere; a number also matches amounts ("1583.3", "1,583.30", "$135") */
+function matchQ(q, texts, amounts){
+  q = String(q||'').trim(); if (!q) return true;
+  const lq = q.toLowerCase(), qn = q.replace(/[$,\s]/g,'');
+  if (texts.some(x => String(x||'').toLowerCase().includes(lq))) return true;
+  if (/^-?\d+(\.\d*)?$/.test(qn)) { const v = parseFloat(qn), dec = qn.includes('.');
+    return amounts.some(a => { a = Math.abs(num(a)); if (!a) return false;
+      return dec ? Math.abs(a - v) < 0.005 || money(a).replace(/[$,]/g,'').startsWith(qn) : Math.floor(a) === v || money(a).replace(/[$,]/g,'').startsWith(qn); }); }
+  return false;
+}
+function searchOpen(){
+  modal(`<h2>${t('search')}</h2>
+    <input id="search-q" class="search-in" type="search" placeholder="${t('searchPh')}" oninput="searchRun(this.value)" autocomplete="off">
+    <div id="search-res" class="search-res"><p class="muted">${t('searchHint')}</p></div>
+    <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn" onclick="closeModal()">${t('close')}</button></div>`);
+  setTimeout(() => document.getElementById('search-q')?.focus(), 50);
+}
+function searchRun(q){
+  const out = document.getElementById('search-res'); if (!out) return;
+  if (!String(q).trim()) { out.innerHTML = `<p class="muted">${t('searchHint')}</p>`; return; }
+  const res = [];
+  Object.keys(DB.days).sort().reverse().forEach(k => { const d = getDay(k);
+    d.tickets.forEach(tk => { const c = calcTicket(tk);
+      if (matchQ(q, [tk.inv, tk.svc, ticketLabel(tk), tk.acct, tk.note, tk.ref], [c.total, c.labor, c.parts, c.paid]))
+        res.push({d:k, kind:t('ticket'), desc:ticketLabel(tk) || '—', extra:payLabel(tk,c), amt:c.total, go:`openTicket('${k}','${tk.id}')`}); });
+    d.moves.forEach(m => { if (matchQ(q, [m.desc, t('mv_'+m.type)], [m.amount]))
+        res.push({d:k, kind:t('mv_'+m.type), desc:m.desc || '—', extra:'', amt:num(m.amount), go:`openTicket('${k}','')`}); });
+  });
+  Object.entries(DB.house.charges||{}).forEach(([id,c]) => { if (c && matchQ(q, [c.inv, c.desc, c.acct], [c.amount]))
+    res.push({d:c.date, kind:t('charges'), desc:c.inv||c.desc||'—', extra:c.acct, amt:num(c.amount), go:`searchLedger(${JSON.stringify(c.acct||'').replace(/"/g,'&quot;')})`}); });
+  Object.entries(DB.house.payments||{}).forEach(([id,p]) => { if (p && matchQ(q, [p.note, p.acct, t(p.type)], [p.amount]))
+    res.push({d:p.date, kind:t('paid')+' · '+t(p.type), desc:p.note||'—', extra:p.acct, amt:num(p.amount), go:`searchLedger(${JSON.stringify(p.acct||'').replace(/"/g,'&quot;')})`}); });
+  res.sort((a,b) => b.d.localeCompare(a.d));
+  out.innerHTML = res.length ? `<div class="muted" style="margin-bottom:6px">${res.length} ${t('results')}</div><table class="t">${res.slice(0,200).map(r =>
+    `<tr class="hit-row" onclick="${r.go}"><td>${esc(fmtShort(r.d))}</td><td><span class="chip">${esc(r.kind)}</span></td><td><b>${esc(r.desc)}</b>${r.extra?`<div class="muted">${esc(r.extra)}</div>`:''}</td><td class="v">${money(r.amt)}</td></tr>`).join('')}</table>`
+    : `<p class="muted">${t('noResults')}</p>`;
+}
+function searchLedger(acct){ closeModal(); CURW = weekStart(todayKey()); go('house'); ledgerOpen(acct); }
+let FOCUS_TK = '';
+function openTicket(k, tid){
+  closeModal(); CUR = k; FOCUS_TK = tid; go('day');
+  setTimeout(() => {
+    const d = getDay(k), i = d.tickets.findIndex(x => x.id === tid), row = i >= 0 && document.querySelector(`.trow[data-i="${i}"]`);
+    if (row) { row.classList.add('hit'); const hd = row.querySelector('.tc'); hd && hd.scrollIntoView({block:'center', inline:'center', behavior:'smooth'}); setTimeout(() => row.classList.remove('hit'), 4000); }
+  }, 60);
 }
 
 /* ----- SETTINGS ----- */
