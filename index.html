@@ -288,6 +288,7 @@ input[type=checkbox]{accent-color:var(--red);width:16px;height:16px;min-height:0
 .rep table.tkv td.tx{text-align:center;font-size:9.5px;}
 .rep table.tkv tr.tot td{border-top:1.5px solid #000;}
 .rep table.tkv .sum{background:#EFF0F2;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+.rep table.tkv th,.rep table.tkv td.v,.rep table.tkv td.tx{text-align:center;}
 .rep table.tkv tr td.pad,.rep table.tkv tr th.pad{border:none;background:none;}
 .rep h3.rep-day{font-size:11.5px;font-weight:700;margin:0 0 2px;padding:3px 7px;background:#EFF0F2;border-left:3px solid #C8102E;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-after:avoid;}
 .rep h3.rep-day span{font-weight:500;color:#555;}
@@ -1476,7 +1477,7 @@ function printDay(){
   const R = (l,v,cls='') => `<tr class="${cls}"><td>${l}</td><td class="v">${money(v)}</td></tr>`;
   doPrint(repHead(t('dayReport'), `${fmtDate(CUR)} · ${weekNo(CUR)}`) + `
     <div class="kp" style="grid-template-columns:repeat(5,1fr)"><div>${t('totalInvoice')}<b>${money(c.total)}</b></div><div>${t('partCost')}<b>${money(c.cost)}</b></div><div>${t('grossShort')}<b>${money(c.gross)}</b></div><div>${t('invoices')}<b>${c.invoices}</b></div><div>${t('inspections')}<b>${c.inspN}</b></div></div>
-    <div class="note-box"><b>${t('dayNote')}</b>${d.note ? `<p>${esc(d.note)}</p>` : '<div class="lines"></div>'}</div>
+    ${String(d.note||'').trim() ? `<div class="note-box"><b>${t('dayNote')}</b><p>${esc(d.note)}</p></div>` : ''}
     <h2>Tickets</h2>${ticketsTableHTML(realTickets(CUR).map(tk=>({k:CUR, tk, c:calcTicket(tk)})), {min: TK_MIN, per: Math.max(TK_MIN, realTickets(CUR).length)})}
     <div class="cols cols3"><div><h2>${t('dayTotals')}</h2><table>${R(t('labor'),c.labor)}${R(t('parts'),c.parts)}${R(t('tax'),c.tax)}${R(t('totalInvoice'),c.total,'tot')}${R(t('partCost'),c.cost)}${R(t('grossDay'),c.gross,'tot')}</table></div>
     <div><h2>${t('payments')}</h2><table>${R(t('cash'),c.p.cash)}${R(t('credit'),c.p.credit)}${R(t('check'),c.p.check)}${R(t('house'),c.p.house)}${R(t('unpaidBal'),c.unpaid)}${R(t('inspAmt')+' ('+c.inspN+')',c.inspAmt)}</table></div>
