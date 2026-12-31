@@ -181,25 +181,28 @@ td.act{width:36px;text-align:right;}
 /* TICKETS — the day's repair orders */
 .tscroll{overflow-x:auto;margin:0 -20px;padding:0 20px 6px;}
 /* like the spreadsheet: one column per ticket, the fields run down the rows */
-.tgrid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(11,auto);grid-template-columns:136px;grid-auto-columns:164px;width:max-content;min-width:100%;}
+.tgrid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(11,auto);grid-template-columns:98px;grid-auto-columns:minmax(84px,1fr);}
+.tgrid input,.tgrid select{font-size:13.5px;padding:5px 6px;min-height:32px;}
+.tgrid select{padding-right:2px;}
+.tgrid input.money{padding-left:15px;background-position:5px 50%;}
+.tgrid .btn.icon{padding:2px 6px;min-height:24px;font-size:12px;}
+.tgrid .chip{font-size:12.5px;padding:2px 6px;}
 .trow{display:contents;}
-.tl,.tc{padding:5px 7px;border-bottom:1px solid var(--surface2);min-height:42px;display:flex;flex-direction:column;justify-content:center;min-width:0;}
-.tl{position:sticky;left:0;z-index:2;background:var(--sheet);font-size:13px;font-weight:600;color:var(--ink-2);border-right:1px solid var(--line-2);}
-.tl.hd,.tc.hd{min-height:36px;border-bottom:1px solid var(--line-2);}
+.tl,.tc{padding:4px 4px;border-bottom:1px solid var(--surface2);min-height:40px;display:flex;flex-direction:column;justify-content:center;min-width:0;}
+.tl{position:sticky;left:0;z-index:2;background:var(--sheet);font-size:12.5px;padding-left:8px;font-weight:600;color:var(--ink-2);border-right:1px solid var(--line-2);}
+.tl.hd,.tc.hd{min-height:32px;border-bottom:1px solid var(--line-2);}
 .tc{border-right:1px solid var(--surface2);}
 .tc.hd{flex-direction:row;align-items:center;justify-content:space-between;background:var(--sheet);border-top:3px solid var(--red);}
 .tl.hd{border-top:3px solid transparent;}
 .tc.total,.tl.total{background:rgba(0,0,0,.035);}
-.trow .n{font-family:var(--display);font-size:18px;font-weight:800;color:var(--ink);}
+.trow .n{font-family:var(--display);font-size:16px;font-weight:800;color:var(--ink);}
 .trow .n small{font-family:var(--ui);font-size:12px;font-weight:600;color:var(--ink-3);margin-right:3px;}
-.trow .calc{font-family:var(--num);font-variant-numeric:tabular-nums;font-stretch:90%;font-size:15px;text-align:right;padding-right:4px;}
-.trow .calc.total{font-weight:700;font-size:16.5px;}
+.trow .calc{font-family:var(--num);font-variant-numeric:tabular-nums;font-stretch:90%;font-size:14px;text-align:right;padding-right:4px;}
+.trow .calc.total{font-weight:700;font-size:15px;}
 .trow .qx{display:block;font-size:11.5px;color:var(--ink-3);text-align:right;padding-right:4px;font-family:var(--num);white-space:nowrap;}
 .trow .c-qty input{text-align:center;}
 .trow .c-unpaid{align-items:flex-end;}
 .trow .none{color:var(--ink-3);text-align:center;}
-.tadd{grid-row:1 / -1;margin:0 0 0 8px;display:flex;align-items:center;justify-content:center;border:2px dashed var(--line-2);border-radius:var(--r);background:none;color:var(--ink-2);font-weight:600;font-size:14px;cursor:pointer;min-height:200px;width:120px;}
-.tadd:hover{border-color:var(--red);color:var(--red);}
 .cloud-st{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
 .split-sum{display:block;width:100%;margin-top:3px;text-align:left;font-family:var(--num);font-stretch:90%;font-size:12.5px;line-height:1.35;color:var(--ink-2);background:var(--sheet);border:1px dashed var(--line-2);border-radius:var(--r);padding:4px 7px;cursor:pointer;}
 .split-sum:hover{border-color:var(--red);color:var(--ink);}
@@ -207,7 +210,7 @@ td.act{width:36px;text-align:right;}
 .split-info{display:flex;justify-content:space-between;gap:10px;margin-top:14px;padding:9px 12px;background:var(--sheet);border-left:3px solid var(--graphite-1);font-family:var(--num);font-size:14px;}
 .field label{font-size:13px;font-weight:600;color:var(--ink-2);display:block;margin-bottom:4px;}
 .cost-wrap{position:relative;}
-.cost-wrap input{padding-right:20px;}
+.cost-wrap input{padding-right:18px;}
 .cost-wrap input.auto{padding-right:9px;}
 .cost-wrap .reset{position:absolute;right:3px;top:50%;transform:translateY(-50%);border:none;background:none;color:var(--ink-3);font-size:13px;padding:2px 4px;}
 .c-unpaid .chip{font-family:var(--num);font-size:14px;font-variant-numeric:tabular-nums;padding:3px 9px;}
@@ -217,7 +220,7 @@ input.money.bad{background-color:var(--red-bg);}
 .empty{padding:22px 0 8px;color:var(--ink-2);}
 @media(max-width:820px){
   .tscroll{margin:0 -14px;padding:0 14px 6px;}
-  .tgrid{grid-template-columns:104px;grid-auto-columns:148px;}
+  .tgrid{grid-template-columns:96px;grid-auto-columns:minmax(104px,1fr);}
   .tl{font-size:12px;padding:5px 6px;}
 }
 
@@ -353,7 +356,7 @@ pt:{appSub:'Fechamento diário',tabDay:'Dia',tabWeek:'Semana',tabHouse:'In House
  loginTitle:'Entrar — acesso do administrador',loginHint:'Entre com o email e a senha do administrador para ver e lançar os dados de qualquer aparelho.',password:'Senha',loginBtn:'Entrar',useOffline:'Agora não',loginBad:'Email ou senha incorretos.',logout:'Sair',search:'Buscar',searchPh:'Invoice, serviço, descrição, conta ou valor…',searchHint:'Procura em todos os dias: tickets/invoices, lançamentos do caixa, charges e pagamentos in house. Pode digitar o número da invoice, o serviço, a descrição ou o valor (ex.: 1583.30).',results:'resultado(s)',noResults:'Nada encontrado.',ticket:'Ticket',delPay:'Apagar pagamento',delCharge:'Apagar charge',openDay:'Abrir o dia deste ticket',delConfirmX:'Apagar este lançamento ({x})?',ledgerNote:'✕ apaga um pagamento ou charge manual. → abre o dia do ticket: para tirar um charge que veio de um ticket, mude o pagamento ou apague o ticket lá.',logoutConfirm:'Sair da nuvem neste aparelho? Os dados continuam salvos na nuvem.',loggedAs:'Conectado como',notLogged:'Não conectado',
  cloudTitle:'Nuvem (acesso de outro aparelho)',cloudHint:'Cole a Web API Key e a URL do Realtime Database do seu projeto Firebase. Depois abra o link abaixo no outro aparelho e entre com o mesmo email e senha.',apiKey:'Web API Key',shareLink:'Link para abrir em outro aparelho',copy:'Copiar',copied:'Link copiado',cloudLinkConfirm:'Usar a nuvem deste link neste aparelho?',cloudLegacy:'Sem API Key: o banco fica aberto, sem login. Use a API Key para proteger com senha.',
  today:'Hoje',tickets:'Tickets / Invoices do dia',addTicket:'+ Adicionar ticket',add3:'+3',add3title:'Adicionar 3 tickets',paidCol:'Valor pago',unpaidCol:'Unpaid balance',paidOk:'Pago ✓',overpaid:'Pago a mais',
- inv:'Invoice #',svc:'Serviço',invSvc:'Invoice / Serviço',invSvcPh:'Nº do invoice ou serviço (ex.: 3230 ou SOC)',labor:'Labor',parts:'Peças',misc:'Misc s/ tax',tax:'Tax',total:'Total',cost:'Custo peças',pay:'Pagamento',paid:'Pago',acct:'Conta in house',
+ inv:'Invoice #',svc:'Serviço',invSvc:'Invoice / Serviço',invSvcPh:'Inv. / serv.',labor:'Labor',parts:'Peças',misc:'Misc s/ tax',tax:'Tax',total:'Total',cost:'Custo peças',pay:'Pagamento',paid:'Pago',acct:'Conta in house',
  cash:'Cash',credit:'Cartão',check:'Cheque',house:'In house',splitPay:'Dividido',unpaid:'Não pago',noTickets:'Nenhum ticket neste dia ainda. Adicione o primeiro invoice ou serviço.',
  custom:'Outro (digitar)…',none:'— (só invoice)',svcName:'Nome do serviço',
  insp:'Inspeções',inspHouse:'Inspeções in house (por conta)',addAcct:'+ conta',
@@ -394,7 +397,7 @@ en:{appSub:'Daily Closing',tabDay:'Day',tabWeek:'Week',tabHouse:'House',tabSet:'
  loginTitle:'Sign in — admin access',loginHint:'Sign in with the admin email and password to see and enter data from any device.',password:'Password',loginBtn:'Sign in',useOffline:'Not now',loginBad:'Wrong email or password.',logout:'Sign out',search:'Search',searchPh:'Invoice, service, description, account or amount…',searchHint:'Searches every day: tickets/invoices, cash entries, house charges and payments. Type the invoice number, service, description or amount (e.g. 1583.30).',results:'result(s)',noResults:'Nothing found.',ticket:'Ticket',delPay:'Delete payment',delCharge:'Delete charge',openDay:'Open this ticket\'s day',delConfirmX:'Delete this entry ({x})?',ledgerNote:'✕ deletes a payment or manual charge. → opens the ticket\'s day: to remove a charge that came from a ticket, change its payment or delete the ticket there.',logoutConfirm:'Sign out of the cloud on this device? Data stays saved in the cloud.',loggedAs:'Signed in as',notLogged:'Not signed in',
  cloudTitle:'Cloud (access from another device)',cloudHint:'Paste the Web API Key and the Realtime Database URL of your Firebase project. Then open the link below on the other device and sign in with the same email and password.',apiKey:'Web API Key',shareLink:'Link to open on another device',copy:'Copy',copied:'Link copied',cloudLinkConfirm:'Use the cloud from this link on this device?',cloudLegacy:'No API Key: the database is open, with no sign-in. Add the API Key to protect it with a password.',
  today:'Today',tickets:"Today's tickets / invoices",addTicket:'+ Add ticket',add3:'+3',add3title:'Add 3 tickets',paidCol:'Amount paid',unpaidCol:'Unpaid balance',paidOk:'Paid ✓',overpaid:'Overpaid',
- inv:'Invoice #',svc:'Service',invSvc:'Invoice / Service',invSvcPh:'Invoice # or service (e.g. 3230 or SOC)',labor:'Labor',parts:'Parts',misc:'Misc no tax',tax:'Tax',total:'Total',cost:'Part cost',pay:'Payment',paid:'Paid',acct:'House account',
+ inv:'Invoice #',svc:'Service',invSvc:'Invoice / Service',invSvcPh:'Inv. / serv.',labor:'Labor',parts:'Parts',misc:'Misc no tax',tax:'Tax',total:'Total',cost:'Part cost',pay:'Payment',paid:'Paid',acct:'House account',
  cash:'Cash',credit:'Credit card',check:'Check',house:'House charge',splitPay:'Split',unpaid:'Unpaid',noTickets:'No tickets for this day yet. Add the first invoice or service.',
  custom:'Other (type)…',none:'— (invoice only)',svcName:'Service name',
  insp:'Inspections',inspHouse:'House-charge inspections (by account)',addAcct:'+ account',
@@ -535,6 +538,16 @@ function normTicket(x){
   tk.misc = undefined;
   return JSON.parse(JSON.stringify(tk));
 }
+/* A column nobody has typed in yet (the day always shows at least TK_MIN of them) */
+const TK_MIN = 10;
+function isBlankTk(tk){ return !String(tk.inv||'').trim() && !String(tk.svc||'').trim() && !num(tk.labor) && !num(tk.parts) && !(tk.costManual && num(tk.cost))
+  && String(tk.paidAmt ?? '').trim() === '' && !Object.values(tk.split||{}).some(v => num(v)) && !String(tk.note||'').trim() && !String(tk.ref||'').trim(); }
+const realTickets = k => getDay(k).tickets.filter(tk => !isBlankTk(tk));
+/* Fill the day up to TK_MIN empty columns, in this device only; they are saved once something is typed in that day */
+function padTickets(k){
+  const n = arr(DB.days[k]?.tickets).length; if (n >= TK_MIN) return;
+  const d = DB.days[k] = DB.days[k] || {}; d.tickets = arr(d.tickets).concat(Array.from({length: TK_MIN - n}, () => normTicket({id:uid()})));
+}
 function getWeek(ws){ const w = DB.weeks[ws] || {}; return { payroll: arr(w.payroll), taxes: arr(w.taxes), deducts: arr(w.deducts), startCash: w.startCash ?? '', cashHave: w.cashHave ?? '', note: w.note || '' }; }
 
 /* ---------- calculations (one place, mirrors the spreadsheet) ---------- */
@@ -564,7 +577,7 @@ function calcTicket(tk){
 function calcDay(k){
   const d = getDay(k), s = S();
   const o = { labor:0, parts:0, tax:0, total:0, cost:0, unpaid:0, p:{cash:0,credit:0,check:0,house:0},
-              invoices:0, svc:{}, inspN:0, inspAmt:0, inspCost:0, mv:{miscin:0,partout:0,expense:0,food:0,deposit:0}, collections:0, tickets:d.tickets.length, house:[] };
+              invoices:0, svc:{}, inspN:0, inspAmt:0, inspCost:0, mv:{miscin:0,partout:0,expense:0,food:0,deposit:0}, collections:0, tickets:d.tickets.filter(tk => !isBlankTk(tk)).length, house:[] };
   d.tickets.forEach(tk => {
     const c = calcTicket(tk);
     o.labor += c.labor; o.parts += c.parts; o.tax += c.tax; o.total += c.total; o.cost += c.cost; o.unpaid += c.unpaid;
@@ -873,6 +886,7 @@ function renderTicket(tk, i){
   </div>`;
 }
 function renderDay(){
+  padTickets(CUR);
   const d = getDay(CUR), c = calcDay(CUR), s = S(), ws = weekStart(CUR);
   const wc = calcWeek(ws);
   // cash "up to date" = start cash + cash deltas from Monday through this day
@@ -893,11 +907,10 @@ function renderDay(){
       {l:t('inspections'), v:c.inspN, s:money(c.inspAmt)}
     ]})}
   <div class="card">
-    <h3>${t('tickets')}<span class="spacer"></span><button class="btn primary sm" onclick="tkAdd(3)" title="${t('add3title')}">${t('add3')}</button><button class="btn primary sm" onclick="tkAdd(1)">${t('addTicket')}</button></h3>
+    <h3>${t('tickets')}<span class="spacer"></span><button class="btn primary sm" onclick="tkAdd(1)">${t('addTicket')}</button></h3>
     ${d.tickets.length ? `<div class="tscroll"><div class="tgrid">
       ${['#',t('invSvc'),t('qty'),t('labor'),t('parts'),t('tax'),t('total'),t('cost'),t('pay'),t('paidCol'),t('unpaidCol')].map((l,j)=>`<div class="tl ${j===0?'hd':''} ${j===6?'total':''}">${l}</div>`).join('')}
       ${d.tickets.map(renderTicket).join('')}
-      <button class="tadd" onclick="tkAdd(1)">${t('addTicket')}</button>
     </div></div>` : `<div class="empty">${t('noTickets')}</div>`}
     ${svcDatalist()}
   </div>
@@ -1434,7 +1447,7 @@ function ticketsTableHTML(list){
 }
 function ticketsByDayHTML(ws){
   return weekDays(ws).map(k => {
-    const list = getDay(k).tickets.map(tk => ({k, tk, c: calcTicket(tk)}));
+    const list = realTickets(k).map(tk => ({k, tk, c: calcTicket(tk)}));
     if (!list.length) return '';
     return `<div class="day-blk"><h3 class="rep-day">${esc(cap(fmtDate(k,{weekday:'long', day:'2-digit', month:'2-digit'})))} <span>· ${list.length} tickets · ${money(list.reduce((a,x)=>a+x.c.total,0))}</span></h3>${ticketsTableHTML(list)}</div>`;
   }).join('') || `<p>${t('noData')}</p>`;
@@ -1447,7 +1460,7 @@ function printDay(){
   const R = (l,v,cls='') => `<tr class="${cls}"><td>${l}</td><td class="v">${money(v)}</td></tr>`;
   doPrint(repHead(t('dayReport'), `${fmtDate(CUR)} · ${weekNo(CUR)}`) + `
     <div class="kp" style="grid-template-columns:repeat(5,1fr)"><div>${t('totalInvoice')}<b>${money(c.total)}</b></div><div>${t('partCost')}<b>${money(c.cost)}</b></div><div>${t('grossShort')}<b>${money(c.gross)}</b></div><div>${t('invoices')}<b>${c.invoices}</b></div><div>${t('inspections')}<b>${c.inspN}</b></div></div>
-    <h2>Tickets</h2>${ticketsTableHTML(d.tickets.map(tk=>({k:CUR, tk, c:calcTicket(tk)})))}
+    <h2>Tickets</h2>${ticketsTableHTML(realTickets(CUR).map(tk=>({k:CUR, tk, c:calcTicket(tk)})))}
     <div class="cols"><div><h2>${t('dayTotals')}</h2><table>${R(t('labor'),c.labor)}${R(t('parts'),c.parts)}${R(t('tax'),c.tax)}${R(t('totalInvoice'),c.total,'tot')}${R(t('partCost'),c.cost)}${R(t('grossDay'),c.gross,'tot')}</table></div>
     <div><h2>${t('payments')}</h2><table>${R(t('cash'),c.p.cash)}${R(t('credit'),c.p.credit)}${R(t('check'),c.p.check)}${R(t('house'),c.p.house)}${R(t('unpaidBal'),c.unpaid)}${R(t('inspAmt')+' ('+c.inspN+')',c.inspAmt)}</table>
     <h2>Cash</h2><table>${d.moves.map(m=>R(t('mv_'+m.type)+(m.desc?' — '+esc(m.desc):''),num(m.amount))).join('')}${R(t('collections').split(' (')[0],c.collections)}${R(t('cashToday'),c.cashDelta,'tot')}</table></div></div>
@@ -1472,7 +1485,7 @@ function exportWeekXlsx(){
     ...w.days.map(({k,c})=>[k,c.tickets,c.invoices,r(c.labor),r(c.parts),r(c.tax),r(c.total),r(c.cost),r(c.p.cash),r(c.p.credit),r(c.p.check),r(c.p.house),r(c.unpaid),c.inspN]),
     [t('total'),w.tickets,w.invoices,r(w.labor),r(w.parts),r(w.tax),r(w.total),r(w.cost),r(w.p.cash),r(w.p.credit),r(w.p.check),r(w.p.house),r(w.unpaid),w.inspN]], [12,8,9,11,11,10,13,12,11,11,11,11,11,10]);
   add('Tickets', [[t('date'),t('inv'),t('svc'),t('qty'),t('labor'),t('parts'),t('tax'),t('total'),t('cost'),t('cash'),t('credit'),t('check'),t('house'),t('acct'),t('unpaidCol')],
-    ...weekDays(ws).flatMap(k => getDay(k).tickets.map(tk => { const c = calcTicket(tk); return [k, tk.inv, tk.svc, r2(c.q), r(c.labor), r(c.parts), r(c.tax), r(c.total), r(c.cost), r(c.p.cash), r(c.p.credit), r(c.p.check), r(c.p.house), tk.acct||'', r(c.unpaid)]; }))], [11,10,14,6,10,10,9,11,11,10,10,10,10,20,10]);
+    ...weekDays(ws).flatMap(k => realTickets(k).map(tk => { const c = calcTicket(tk); return [k, tk.inv, tk.svc, r2(c.q), r(c.labor), r(c.parts), r(c.tax), r(c.total), r(c.cost), r(c.p.cash), r(c.p.credit), r(c.p.check), r(c.p.house), tk.acct||'', r(c.unpaid)]; }))], [11,10,14,6,10,10,9,11,11,10,10,10,10,20,10]);
   add(LANG==='pt'?'Serviços':'Services', [[t('svc'),t('qty'),t('revenue'),t('cost')], ...svcRows(w).map(([k,v])=>[k,v.n,r(v.rev),r(v.cost)]), [t('inspections').toUpperCase(), w.inspN, r(w.inspAmt), r(w.inspCost)], [], [t('invoices'), w.invoices]], [22,8,12,12]);
   add('Payroll', [[t('employee'),t('amount'),t('fromCash')], ...wk.payroll.map(p=>[p.name, r(num(p.amount)), p.cash?'X':'']), [t('payroll'), r(w.payroll)], [], [t('taxCard')], ...wk.taxes.map(p=>[p.desc||t('taxDefault'), r(num(p.amount)), p.cash?'X':'']), [t('taxTotal'), r(w.taxPaid)], [], [t('deducts')], ...wk.deducts.map(p=>[p.desc, r(num(p.amount)), p.date])], [30,12,12]);
   const hw = houseWeek(ws);
@@ -1557,7 +1570,7 @@ function doImport(wb){
   });
   if (!first) throw new Error('datas não encontradas');
   const ws = weekStart(first);
-  if (Object.keys(result).some(k => getDay(k).tickets.length) && !confirm(t('confirmOverwrite'))) return;
+  if (Object.keys(result).some(k => realTickets(k).length) && !confirm(t('confirmOverwrite'))) return;
   Object.entries(result).forEach(([k,d]) => { DB.days[k] = d; queue('days/'+k); });
   // weekly part (TOTALS sheet)
   const tot = wb.Sheets[wb.SheetNames.find(n => /^TOTALS?$/i.test(n.trim()))];
